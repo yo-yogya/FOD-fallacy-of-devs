@@ -1,4 +1,4 @@
-const phase = 1;
+const phase = 2;
 const $ = id => document.getElementById(id);
 let session = null, state = null, busy = false;
 let taskView = '', editTimer;

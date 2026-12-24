@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID, randomInt } from 'node:crypto';
 import { puzzles } from './puzzles.mjs';
-const PHASE = 1;
+const PHASE = 2;
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const rooms = new Map();
 const pick = list => list[randomInt(list.length)];
@@ -56,7 +56,14 @@ function act(input) {
     }
     return {token:p.token, state:snapshot(room,p)};
   }
-  
+  if (action === 'join') {
+    room = rooms.get(String(code || '').trim().toUpperCase());
+    const name = String(input.name || '').trim().slice(0,24);
+    if (!room || room.stage !== 'lobby' || room.players.length >= 8) fail('Room unavailable.');
+    if (!name || room.players.some(x => x.name.toLowerCase() === name.toLowerCase())) fail('Choose a unique name.');
+    p = player(name); room.players.push(p);
+    return {token:p.token, state:snapshot(room,p)};
+  }
   room = rooms.get(code);
   p = room?.players.find(x => x.token === token && !x.bot);
   if (!room || !p) fail('Room or player not found.');
@@ -78,7 +85,51 @@ function act(input) {
     }
     return {state:snapshot(room,p), feedback:correct ? 'Correct.' : 'That answer did not pass.'};
   }
-  
+    if (action === 'start') {
+    if (room.host !== p.id || room.stage !== 'lobby' || room.players.length < 2) fail('Host needs at least two players.');
+    start(room); return {state:snapshot(room,p)};
+  }
+  if (action === 'sabotage') {
+    if (room.stage !== 'playing' || !p.alive || p.role !== 'impostor') fail('Cannot sabotage now.');
+    if (PHASE >= 3 && Date.now() < (p.cooldown || 0)) fail('Ability is cooling down.');
+    if (room.solved.length) room.solved.pop();
+    else room.sabotages = (room.sabotages || 0) + 1;
+    if (PHASE >= 3) p.cooldown = Date.now() + 12000;
+    return {state:snapshot(room,p), feedback:'Sabotage used.'};
+  }
+  if (action === 'meeting') {
+    if (room.stage !== 'playing' || !p.alive) fail('Cannot call a meeting now.');
+    room.stage = 'meeting'; room.votes = {}; return {state:snapshot(room,p)};
+  }
+  if (action === 'vote') {
+    if (room.stage !== 'meeting' || !p.alive || room.votes[p.id]) fail('Cannot vote now.');
+    const target = room.players.find(x => x.id === input.target && x.alive);
+    if (!target) fail('Choose an active player.');
+    room.votes[p.id] = target.id;
+    const active = room.players.filter(x => x.alive);
+    if (Object.keys(room.votes).length === active.length) {
+      const counts = {};
+      Object.values(room.votes).forEach(id => counts[id] = (counts[id] || 0) + 1);
+      const ranked = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+      if (ranked.length === 1 || ranked[0][1] > ranked[1][1]) {
+        const removed = room.players.find(x => x.id === ranked[0][0]); removed.alive = false;
+        if (removed.role === 'impostor') finish(room, 'developers', 'Impostor voted out.');
+        else if (room.players.filter(x => x.alive).length <= 2) finish(room, 'impostor', 'Too few developers remain.');
+      }
+      if (room.stage !== 'finished') room.stage = 'playing';
+      room.votes = {};
+    }
+    return {state:snapshot(room,p)};
+  }
+  if (action === 'edit') {
+    if (room.stage !== 'playing' || !p.alive) fail('Cannot edit now.');
+    const task = room.tasks.find(t => t.id === input.task);
+    if (!task || room.solved.includes(task.id)) fail('Task unavailable.');
+    if (typeof input.value !== 'string' || input.value.length > 200) fail('Invalid expression.');
+    (room.drafts ||= {})[task.id] = input.value;
+    return {state:snapshot(room,p)};
+  }
+
   
   fail('Unknown action.');
 }
