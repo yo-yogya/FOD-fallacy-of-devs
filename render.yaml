@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: fod-server
+    runtime: node
+    plan: free
+    rootDir: FOD-server
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: MONGODB_URI
+        sync: false
+      - key: NEXTAUTH_SECRET
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MIN_PLAYERS
+        value: "4"
+      - key: MAX_PLAYERS
+        value: "8"
+      - key: GAME_DURATION_MS
+        value: "900000"
+      - key: MEETING_DISCUSSION_MS
+        value: "60000"
+      - key: MEETING_VOTING_MS
+        value: "30000"

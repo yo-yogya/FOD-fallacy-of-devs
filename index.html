@@ -1414,7 +1414,7 @@
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <button class="pixel-btn" id="btn-toggle-server-settings" style="font-size: 9px;">⚙ SERVER SETTINGS</button>
-            <a href="https://bald-cedar-aged-donald.trycloudflare.com" target="_blank" rel="noopener noreferrer" class="pixel-btn pixel-btn-blue" id="btn-open-external" style="font-size: 9px;">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="pixel-btn pixel-btn-blue" id="btn-open-external" style="font-size: 9px; display: none;">
               ↗ OPEN IN NEW TAB
             </a>
             <button class="pixel-btn pixel-btn-green" id="btn-reload-iframe" style="font-size: 9px;" title="Reload Game">
@@ -1424,17 +1424,25 @@
         </div>
 
         <!-- Collapsible Server Settings Drawer -->
-        <div id="server-settings-drawer" class="game-panel" style="display: none; padding: 14px;">
+        <div id="server-settings-drawer" class="game-panel" style="display: block; padding: 14px;">
           <label style="font-size: 11px; font-weight: bold; display: block; margin-bottom: 6px;">CUSTOM FOD SERVER URL:</label>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" class="pixel-input" id="server-url-input" value="https://bald-cedar-aged-donald.trycloudflare.com" placeholder="https://your-fod-app.vercel.app" style="flex: 1; min-width: 260px;">
+            <input type="text" class="pixel-input" id="server-url-input" value="" placeholder="https://your-fod-app.vercel.app" style="flex: 1; min-width: 260px;">
             <button class="pixel-btn pixel-btn-blue" id="btn-ping-server">TEST PING</button>
             <button class="pixel-btn pixel-btn-green" id="btn-launch-online">APPLY &amp; RECONNECT</button>
           </div>
         </div>
 
-        <!-- Embedded Live Game Container (Auto-loads) -->
-        <iframe id="online-game-iframe" class="embed-iframe-frame visible" src="https://bald-cedar-aged-donald.trycloudflare.com" allow="fullscreen; autoplay; clipboard-write; encrypted-media" style="width: 100%; height: calc(100vh - 120px); min-height: 640px; border: 2px solid var(--border); box-shadow: var(--pixel-shadow); background: #ffffff;"></iframe>
+        <!-- Empty Server URL Prompt (shown until a live server URL is entered) -->
+        <div id="no-server-placeholder" class="game-panel" style="padding: 36px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+          <p class="pixel-font" style="font-size: 12px; color: var(--accent-blue);">CONNECT TO YOUR FOD MULTIPLAYER SERVER</p>
+          <p style="font-size: 13px; color: var(--text-secondary); max-width: 560px; line-height: 1.7;">
+            Enter your deployed FOD frontend URL (for example <code>https://your-fod-app.vercel.app</code>) or <code>http://localhost:3000</code> in <strong>CUSTOM FOD SERVER URL</strong> above, then click <strong>APPLY &amp; RECONNECT</strong>.
+          </p>
+        </div>
+
+        <!-- Embedded Live Game Container -->
+        <iframe id="online-game-iframe" class="embed-iframe-frame" src="about:blank" allow="fullscreen; autoplay; clipboard-write; encrypted-media" style="width: 100%; height: calc(100vh - 120px); min-height: 640px; border: 2px solid var(--border); box-shadow: var(--pixel-shadow); background: #ffffff;"></iframe>
       </div>
     </section>
 
@@ -2552,15 +2560,64 @@
     /* -----------------------------------------------------------
        13. ONLINE MULTIPLAYER SERVER CONNECTOR
        ----------------------------------------------------------- */
+    const SERVER_URL_STORAGE_KEY = 'fod_server_url';
     const serverUrlInput = document.getElementById('server-url-input');
     const serverStatusBadge = document.getElementById('server-status-badge');
     const serverPingText = document.getElementById('server-ping-text');
     const onlineGameIframe = document.getElementById('online-game-iframe');
+    const noServerPlaceholder = document.getElementById('no-server-placeholder');
     const btnOpenExternal = document.getElementById('btn-open-external');
     const serverSettingsDrawer = document.getElementById('server-settings-drawer');
     const btnToggleServerSettings = document.getElementById('btn-toggle-server-settings');
     const btnReloadIframe = document.getElementById('btn-reload-iframe');
     const btnOnlineBack = document.getElementById('btn-online-back');
+
+    function normalizeHttpUrl(raw) {
+      const trimmed = (raw || '').trim().replace(/\/$/, '');
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.toString().replace(/\/$/, '');
+        }
+      } catch {
+        /* ignore invalid URL */
+      }
+      return '';
+    }
+
+    function applyServerUrl(rawUrl, persist = false) {
+      const url = normalizeHttpUrl(rawUrl);
+      if (!url) {
+        if (onlineGameIframe) {
+          onlineGameIframe.classList.remove('visible');
+          onlineGameIframe.src = 'about:blank';
+        }
+        if (noServerPlaceholder) noServerPlaceholder.style.display = 'flex';
+        if (btnOpenExternal) btnOpenExternal.style.display = 'none';
+        if (serverSettingsDrawer) serverSettingsDrawer.style.display = 'block';
+        if (serverStatusBadge) {
+          serverStatusBadge.className = 'status-badge offline';
+          serverStatusBadge.innerText = '● SERVER NOT CONFIGURED';
+        }
+        if (serverPingText) serverPingText.innerText = '(Enter live FOD URL)';
+        return '';
+      }
+      if (persist) {
+        try { localStorage.setItem(SERVER_URL_STORAGE_KEY, url); } catch { /* ignore */ }
+      }
+      if (btnOpenExternal) {
+        btnOpenExternal.href = url;
+        btnOpenExternal.style.display = 'inline-flex';
+      }
+      if (noServerPlaceholder) noServerPlaceholder.style.display = 'none';
+      if (onlineGameIframe) {
+        onlineGameIframe.classList.add('visible');
+        onlineGameIframe.src = url;
+      }
+      if (serverSettingsDrawer) serverSettingsDrawer.style.display = 'none';
+      return url;
+    }
 
     if (btnToggleServerSettings) {
       btnToggleServerSettings.addEventListener('click', () => {
@@ -2573,9 +2630,8 @@
     if (btnReloadIframe) {
       btnReloadIframe.addEventListener('click', () => {
         sound.playClick();
-        const url = serverUrlInput.value.trim();
-        onlineGameIframe.src = url;
-        checkServerStatus();
+        const url = applyServerUrl(serverUrlInput.value, true);
+        if (url) checkServerStatus();
       });
     }
 
@@ -2592,8 +2648,13 @@
     });
 
     function checkServerStatus() {
-      const url = serverUrlInput.value.trim().replace(/\/$/, '');
+      const url = normalizeHttpUrl(serverUrlInput.value);
+      if (!url) {
+        applyServerUrl('');
+        return;
+      }
       btnOpenExternal.href = url;
+      btnOpenExternal.style.display = 'inline-flex';
       serverStatusBadge.className = 'status-badge checking';
       serverStatusBadge.innerText = '● CHECKING...';
       serverPingText.innerText = '';
@@ -2620,18 +2681,29 @@
 
     document.getElementById('btn-launch-online')?.addEventListener('click', () => {
       sound.playClick();
-      const url = serverUrlInput.value.trim();
-      onlineGameIframe.src = url;
-      serverSettingsDrawer.style.display = 'none';
-      checkServerStatus();
+      const url = applyServerUrl(serverUrlInput.value, true);
+      if (url) checkServerStatus();
     });
 
     serverUrlInput.addEventListener('change', () => {
-      btnOpenExternal.href = serverUrlInput.value.trim();
+      const url = normalizeHttpUrl(serverUrlInput.value);
+      if (url) {
+        btnOpenExternal.href = url;
+        btnOpenExternal.style.display = 'inline-flex';
+      }
     });
 
-    // Check server status on first page load
-    setTimeout(checkServerStatus, 500);
+    // Initialize saved server URL (or http://localhost:3000 when opened on localhost)
+    (function initServerUrl() {
+      let savedUrl = '';
+      try { savedUrl = localStorage.getItem(SERVER_URL_STORAGE_KEY) || ''; } catch { /* ignore */ }
+      if (!savedUrl && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        savedUrl = 'http://localhost:3000';
+      }
+      if (serverUrlInput) serverUrlInput.value = savedUrl;
+      const activeUrl = applyServerUrl(savedUrl);
+      if (activeUrl) setTimeout(checkServerStatus, 500);
+    })();
 
     // Initial setup
     updateLineNumbers();

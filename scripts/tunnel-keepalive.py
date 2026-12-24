@@ -1,3 +1,4 @@
+import os
 import time
 import urllib.request
 import ssl
@@ -6,11 +7,11 @@ ctx = ssl.create_default_context()
 ctx.check_hostname = False
 ctx.verify_mode = ssl.CERT_NONE
 
+extra = [u.strip() for u in os.environ.get("FOD_KEEPALIVE_URLS", "").split(",") if u.strip()]
 urls = [
     "http://localhost:4000/health",
     "http://localhost:3000",
-    "https://securities-nutten-karen-races.trycloudflare.com/health",
-    "https://aye-shortly-location-indirect.trycloudflare.com"
+    *extra,
 ]
 
 print("Tunnel keepalive daemon started...", flush=True)
