@@ -1,0 +1,530 @@
+/* ============================================================
+   FOD LANDING PAGE — TRYHACKME DARK CYBER THEME
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+/* ---------- RESET & ROOT ---------- */
+.landing-root {
+  background-color: #161e2d;
+  color: #f8fafc;
+  font-family: 'Space Mono', 'Courier New', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---------- CYBER GRID BACKGROUND ---------- */
+.landing-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(163, 234, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163, 234, 42, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------- TYPOGRAPHY ---------- */
+.pixel-font-landing {
+  font-family: 'Press Start 2P', monospace;
+  line-height: 1.8;
+}
+
+/* .section-container moved to globals.css (shared across all routes) */
+
+/* ---------- PANELS ---------- */
+.retro-panel {
+  border: 3px solid #334155;
+  background: #1b263b;
+  box-shadow: 4px 4px 0 #080d17;
+  position: relative;
+}
+
+.light-panel {
+  border: 3px solid #334155;
+  background: #1b263b;
+  box-shadow: 4px 4px 0 #080d17;
+  padding: 24px;
+}
+
+.light-panel:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #080d17;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+/* ---------- BUTTONS ---------- */
+.landing-btn-primary {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 16px 32px;
+  background: #a3ea2a;
+  color: #0b111e;
+  border: 3px solid #6ea313;
+  box-shadow: 4px 4px 0 #4d7c0f;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.08s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.landing-btn-primary:hover {
+  transform: translate(-2px, -2px);
+  background: #b4f349;
+  box-shadow: 6px 6px 0 #4d7c0f;
+}
+
+.landing-btn-primary:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.landing-btn-secondary {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 16px 32px;
+  background: #212c42;
+  color: #f8fafc;
+  border: 3px solid #475569;
+  box-shadow: 4px 4px 0 #080d17;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, border-color 0.08s, color 0.08s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.landing-btn-secondary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #080d17;
+  background: #26334d;
+  border-color: #a3ea2a;
+  color: #a3ea2a;
+}
+
+.landing-btn-secondary:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.landing-btn-red {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 16px 32px;
+  background: #eb0037;
+  color: #fff;
+  border: 3px solid #9f1239;
+  box-shadow: 4px 4px 0 #6b0f26;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.landing-btn-red:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #6b0f26;
+}
+
+.landing-btn-red:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+/* .section-label / -red / -yellow moved to globals.css (shared across all routes) */
+
+/* ---------- PIXEL TAGS (feature pills) ---------- */
+.pixel-tag-light {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #f8fafc;
+  border: 2px solid #475569;
+  background: #212c42;
+  padding: 6px 14px;
+  display: inline-block;
+  letter-spacing: 0.1em;
+  box-shadow: 2px 2px 0 #080d17;
+}
+
+.pixel-tag-blue {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #a3ea2a;
+  border: 2px solid #a3ea2a;
+  background: rgba(163, 234, 42, 0.1);
+  padding: 6px 14px;
+  display: inline-block;
+  letter-spacing: 0.1em;
+  box-shadow: 2px 2px 0 #4d7c0f;
+}
+
+/* ---------- BLINKING CURSOR ---------- */
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.blink-cursor {
+  display: inline-block;
+  width: 10px;
+  height: 1.2em;
+  background: #a3ea2a;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  animation: blink-cursor 1s step-end infinite;
+}
+
+/* ---------- ANIMATIONS ---------- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+.fade-in-up-delay-1 { animation: fadeInUp 0.6s 0.1s ease forwards; opacity: 0; }
+.fade-in-up-delay-2 { animation: fadeInUp 0.6s 0.2s ease forwards; opacity: 0; }
+.fade-in-up-delay-3 { animation: fadeInUp 0.6s 0.3s ease forwards; opacity: 0; }
+.fade-in-up-delay-4 { animation: fadeInUp 0.6s 0.4s ease forwards; opacity: 0; }
+
+@keyframes glitch {
+  0%, 100% { text-shadow: 2px 0 #eb0037, -2px 0 #a3ea2a; }
+  25% { text-shadow: -2px 0 #eb0037, 2px 0 #a3ea2a; }
+  50% { text-shadow: 2px 2px #eb0037, -2px -2px #a3ea2a; }
+  75% { text-shadow: -2px 2px #eb0037, 2px -2px #a3ea2a; }
+}
+
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.typewriter {
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typewriter 3s steps(40, end) forwards;
+}
+
+/* ---------- PIXEL CLOUDS ---------- */
+@keyframes cloud-drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(80px); }
+}
+
+@keyframes cloud-drift-reverse {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-60px); }
+}
+
+.pixel-cloud {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ---------- PHASE BUTTON (How It Works) ---------- */
+.how-it-works-phase-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 10px 20px;
+  background: #1b263b;
+  color: #cbd5e1;
+  border: 2px solid #334155;
+  box-shadow: 3px 3px 0 #080d17;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.1s, color 0.1s;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.how-it-works-phase-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #080d17;
+}
+
+.how-it-works-phase-btn.active {
+  background: #a3ea2a;
+  color: #0b111e;
+  border-color: #6ea313;
+  box-shadow: 3px 3px 0 #4d7c0f;
+}
+
+.how-it-works-phase-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+/* ---------- COUNTER ---------- */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.counter-value {
+  animation: countUp 0.5s ease forwards;
+}
+
+/* ---------- PHASE TIMELINE ---------- */
+.phase-connector {
+  width: 2px;
+  background: linear-gradient(to bottom, #a3ea2a, rgba(163, 234, 42, 0.1));
+  flex-shrink: 0;
+}
+
+/* ---------- NAVBAR ---------- */
+.landing-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #212c42;
+  border-bottom: 3px solid #334155;
+  transition: box-shadow 0.3s;
+}
+
+.landing-nav.scrolled {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- STAT COUNTER BOX ---------- */
+.stat-box {
+  border: 3px solid #334155;
+  padding: 20px;
+  background: #1b263b;
+  box-shadow: 4px 4px 0 #080d17;
+  text-align: center;
+}
+
+/* ---------- FAQ ACCORDION ---------- */
+.faq-item {
+  border-bottom: 2px solid #2b3954;
+}
+
+.faq-question {
+  cursor: pointer;
+  padding: 20px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  color: #f8fafc;
+  transition: color 0.2s;
+}
+
+.faq-question:hover { color: #a3ea2a; }
+
+.faq-answer {
+  padding-bottom: 20px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.8;
+  font-family: 'Space Mono', monospace;
+}
+
+/* ---------- BLOG CARDS ---------- */
+.blog-card {
+  border: 3px solid #334155;
+  background: #1b263b;
+  box-shadow: 4px 4px 0 #080d17;
+  padding: 24px;
+  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  cursor: pointer;
+}
+
+.blog-card:hover {
+  transform: translate(-2px, -2px);
+  border-color: #a3ea2a;
+  box-shadow: 6px 6px 0 #080d17;
+}
+
+/* ---------- MODULE CARDS ---------- */
+.module-card {
+  border: 3px solid #334155;
+  background: #1b263b;
+  box-shadow: 4px 4px 0 #080d17;
+  padding: 24px;
+  transition: transform 0.12s, box-shadow 0.12s;
+  position: relative;
+}
+
+.module-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #080d17;
+}
+
+.module-card::before {
+  content: attr(data-module);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #a3ea2a;
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+
+/* ---------- ARCHITECTURE ---------- */
+.arch-node {
+  border: 3px solid #334155;
+  padding: 12px 24px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  text-align: center;
+  background: #1b263b;
+  box-shadow: 3px 3px 0 #080d17;
+  color: #f8fafc;
+}
+
+.arch-arrow {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: #a3ea2a;
+  margin: 6px 0;
+  text-align: center;
+}
+
+/* ---------- OS SECTION ---------- */
+.os-window {
+  border: 3px solid #334155;
+  background: #0d1321;
+  box-shadow: 4px 4px 0 #080d17;
+  font-family: 'Space Mono', monospace;
+}
+
+.os-titlebar {
+  background: #a3ea2a;
+  color: #0b111e;
+  padding: 4px 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.os-body {
+  padding: 20px;
+  color: #a3ea2a;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.os-menu-item {
+  display: block;
+  padding: 8px 0;
+  cursor: pointer;
+  transition: color 0.15s;
+  color: #a3ea2a;
+}
+
+.os-menu-item:hover { color: #f8fafc; }
+.os-menu-item:hover::before { content: '> '; }
+
+/* ---------- COMMUNITY CARDS ---------- */
+.community-card {
+  border: 3px solid #334155;
+  background: #1b263b;
+  box-shadow: 4px 4px 0 #080d17;
+  padding: 32px;
+  text-align: center;
+  transition: transform 0.12s, box-shadow 0.12s;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+}
+
+.community-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #080d17;
+}
+
+/* ---------- FINAL CTA ---------- */
+.final-cta-section {
+  border-top: 3px solid #a3ea2a;
+  border-bottom: 3px solid #a3ea2a;
+  background: #101622;
+  position: relative;
+  overflow: hidden;
+}
+
+.final-cta-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(163, 234, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163, 234, 42, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------- CODE THEME (terminal blocks) ---------- */
+.code-keyword { color: #38bdf8; }
+.code-string { color: #a3ea2a; }
+.code-number { color: #facc15; }
+.code-comment { color: #94a3b8; font-style: italic; }
+.code-function { color: #c084fc; }
+.code-variable { color: #f8fafc; }
+.code-punctuation { color: #cbd5e1; }
+.code-type { color: #2dd4bf; }
+
+/* ---------- SCANLINE (kept but subtle) ---------- */
+.scanlines {
+  position: relative;
+}
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(163, 234, 42, 0.015) 2px,
+    rgba(163, 234, 42, 0.015) 4px
+  );
+  z-index: 1;
+}
+
+/* ---------- GLOW EFFECTS ---------- */
+.glow-blue-text {
+  text-shadow: 0 0 20px rgba(163, 234, 42, 0.35);
+}
+
+/* ---------- SCROLLBAR ---------- */
+.landing-root ::-webkit-scrollbar { width: 6px; }
+.landing-root ::-webkit-scrollbar-track { background: #101622; }
+.landing-root ::-webkit-scrollbar-thumb { background: #334155; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #101622; }
+::-webkit-scrollbar-thumb { background: #334155; }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 768px) {
+  .landing-btn-primary,
+  .landing-btn-secondary,
+  .landing-btn-red {
+    font-size: 8px;
+    padding: 12px 20px;
+  }
+
+  .how-it-works-phase-btn {
+    font-size: 7px;
+    padding: 8px 14px;
+  }
+
+  .blog-card,
+  .module-card,
+  .community-card {
+    box-shadow: 3px 3px 0 #080d17;
+  }
+}

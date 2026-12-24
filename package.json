@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "description": "FOD (Fallacy Of Devs) — The Social Deception Game Built for Developers",
   "scripts": {
+    "setup": "node server.mjs --setup-only",
+    "start": "node server.mjs",
+    "dev": "node server.mjs --dev",
+    "build": "node server.mjs --build",
     "package:itch": "python scripts/package-itch.py",
-    "serve:itch": "npx serve itch -p 8080",
-    "start": "node server.mjs"
+    "serve:itch": "npx serve itch -p 8080"
   },
   "keywords": [
     "game",

@@ -52,6 +52,20 @@ When suspicious activity is detected, players can call **Emergency Meetings** to
 
 ---
 
+## 🚀 Portable Quickstart (Run From Any Folder)
+
+1. Ensure Node.js (`>= 22`) is installed (`python`/`g++` optional for Python & C++ code execution).
+2. From the project root folder, run:
+   ```bash
+   npm start
+   ```
+   *(On Windows, you can also run `start.bat`.)*
+3. `server.mjs` automatically creates `FOD-server/.env` & `FOD-client/.env.local` if missing, installs any missing dependencies, rebuilds `FOD-client` if the folder was moved/copied to a new path, and starts:
+   * **Frontend:** `http://localhost:3000`
+   * **Backend:** `http://localhost:4000` (uses local disk MongoDB at `FOD-server/.mongodb-local` automatically if no external `MONGODB_URI` is running)
+
+---
+
 ## 🕹️ itch.io Release (Playable HTML5)
 
 FOD includes a standalone HTML5 browser build packaged specifically for **[itch.io](https://itch.io)**:

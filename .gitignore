@@ -18,6 +18,7 @@ FOD-server/dist/
 # Environment variables (secrets)
 FOD-client/.env*.local
 FOD-server/.env
+FOD-server/.mongodb-local/
 
 # Logs
 *.log
