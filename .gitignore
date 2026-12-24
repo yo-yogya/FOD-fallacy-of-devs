@@ -8,15 +8,17 @@ CLAUDE.md
 .claude/
 
 # Dependencies
-FOD-client/node_modules/
+/node_modules
+node_modules/
 FOD-server/node_modules/
 
 # Build output
-FOD-client/.next/
+/.next/
+/out/
 FOD-server/dist/
 
-# Environment variables (secrets)
-FOD-client/.env*.local
+# Environment variables (secrets) & local DB data
+.env*.local
 FOD-server/.env
 FOD-server/.mongodb-local/
 
@@ -30,7 +32,9 @@ yarn-error.log*
 __pycache__/
 *.pyc
 
-# TypeScript build info
+# TypeScript / Next.js generated info
 *.tsbuildinfo
+next-env.d.ts
 
+# Vercel
 .vercel

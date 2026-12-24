@@ -287,8 +287,8 @@ function LoginContent() {
                   <p style={{ color: 'var(--text-muted)' }}>
                     Add <code style={{ color: '#a3ea2a' }}>GOOGLE_CLIENT_ID</code> and{' '}
                     <code style={{ color: '#a3ea2a' }}>GOOGLE_CLIENT_SECRET</code> to{' '}
-                    <code style={{ color: '#a3ea2a' }}>FOD-client/.env.local</code> with callback URI{' '}
-                    <code style={{ color: '#38bdf8' }}>http://localhost:3000/api/auth/callback/google</code>, then restart FOD-client.
+                    <code style={{ color: '#a3ea2a' }}>.env.local</code> with callback URI{' '}
+                    <code style={{ color: '#38bdf8' }}>http://localhost:3000/api/auth/callback/google</code>, then restart the app.
                   </p>
                 </div>
               )}

@@ -32,7 +32,7 @@ When suspicious activity is detected, players can call **Emergency Meetings** to
 
 ## Tech Stack
 
-### **Frontend (`FOD-client`)**
+### **Frontend (Root — Next.js App)**
 * **Framework:** [Next.js 14](https://nextjs.org/) (App Router)
 * **Language:** TypeScript
 * **UI & Styling:** Tailwind CSS, Framer Motion, Radix UI, Lucide Icons
@@ -60,7 +60,7 @@ When suspicious activity is detected, players can call **Emergency Meetings** to
    npm start
    ```
    *(On Windows, you can also run `start.bat`.)*
-3. `server.mjs` automatically creates `FOD-server/.env` & `FOD-client/.env.local` if missing, installs any missing dependencies, rebuilds `FOD-client` if the folder was moved/copied to a new path, and starts:
+3. `server.mjs` automatically creates `FOD-server/.env` & `.env.local` if missing, installs any missing dependencies, rebuilds the Next.js frontend if the folder was moved/copied to a new path, and starts:
    * **Frontend:** `http://localhost:3000`
    * **Backend:** `http://localhost:4000` (uses local disk MongoDB at `FOD-server/.mongodb-local` automatically if no external `MONGODB_URI` is running)
 
@@ -71,7 +71,7 @@ When suspicious activity is detected, players can call **Emergency Meetings** to
 FOD includes a standalone HTML5 browser build packaged specifically for **[itch.io](https://itch.io)**:
 
 * **Zip file ready to upload:** [`itch/fod-itch.zip`](./itch/fod-itch.zip) (contains `index.html` at the zip root).
-* **Direct HTML client:** [`itch/index.html`](./itch/index.html) or [`index.html`](./index.html).
+* **Direct HTML wrapper:** [`itch/index.html`](./itch/index.html).
 * **Step-by-step instructions:** See [ITCH_PUBLISHING_GUIDE.md](./ITCH_PUBLISHING_GUIDE.md).
 * **Repackage anytime:** `npm run package:itch` or `python scripts/package-itch.py`.
 
