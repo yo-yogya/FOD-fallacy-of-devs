@@ -1,10 +1,19 @@
 {
-  "name": "fod-phase-3",
+  "name": "fod",
   "version": "1.0.0",
-  "private": true,
-  "type": "module",
+  "description": "FOD (Fallacy Of Devs) — The Social Deception Game Built for Developers",
   "scripts": {
-    "start": "node server.mjs",
-    "test": "node --test"
-  }
+    "package:itch": "python scripts/package-itch.py",
+    "serve:itch": "npx serve itch -p 8080",
+    "start": "node server.mjs"
+  },
+  "keywords": [
+    "game",
+    "social-deduction",
+    "coding",
+    "itch-io",
+    "html5"
+  ],
+  "author": "Diwanshu Gupta",
+  "license": "MIT"
 }
