@@ -1,6 +1,6 @@
-# FOD — Phase 2 draft
+# FOD — Phase 3 draft
 
-Multiplayer draft — shared rooms, roles, sabotage, meetings and voting.
+Expanded draft — timed multi-task matches, chat, impostor abilities and match results.
 
 ## Run
 

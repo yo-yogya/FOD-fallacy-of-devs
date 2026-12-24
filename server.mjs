@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID, randomInt } from 'node:crypto';
 import { puzzles } from './puzzles.mjs';
-const PHASE = 2;
+const PHASE = 3;
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const rooms = new Map();
 const pick = list => list[randomInt(list.length)];
@@ -26,10 +26,10 @@ function start(room) {
   pick(room.players).role = 'impostor';
   room.tasks = [...puzzles];
   room.stage = 'playing';
-  
+  room.deadline = Date.now() + 300000;
 }
 function tick(room) {
-  
+  if (['playing','meeting'].includes(room.stage) && Date.now() >= room.deadline) finish(room, 'impostor', 'Time expired.');
 }
 function snapshot(room, p) {
   return {
@@ -130,7 +130,20 @@ function act(input) {
     return {state:snapshot(room,p)};
   }
 
-  
+    if (action === 'chat') {
+    if (!['lobby','playing','meeting'].includes(room.stage) || !p.alive) fail('Chat unavailable.');
+    const message = String(input.message || '').trim().slice(0, 240);
+    if (!message) fail('Enter a message.');
+    room.messages.push({name:p.name, message}); room.messages = room.messages.slice(-50);
+    return {state:snapshot(room,p)};
+  }
+  if (action === 'restart') {
+    if (room.host !== p.id || room.stage !== 'finished') fail('Only the host can reset a finished match.');
+    room.stage = 'lobby'; room.players.forEach(x => {x.role = ''; x.alive = true; x.cooldown = 0;});
+    room.tasks = []; room.solved = []; room.messages = []; room.winner = ''; room.reason = ''; room.deadline = null;
+    return {state:snapshot(room,p)};
+  }
+
   fail('Unknown action.');
 }
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
