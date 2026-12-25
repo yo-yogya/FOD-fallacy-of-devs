@@ -1,0 +1,8 @@
+FOD-server/
+itch/
+render.yaml
+server.mjs
+start.bat
+ITCH_PUBLISHING_GUIDE.md
+scripts/*.py
+__pycache__/

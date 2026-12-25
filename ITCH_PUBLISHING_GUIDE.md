@@ -17,10 +17,7 @@ This guide walks you through publishing **FOD (Fallacy Of Devs)** on **[itch.io]
 2. **`itch/fod-itch.zip`**:
    The pre-packaged zip archive containing `index.html` at the root, ready to upload directly to itch.io.
 
-3. **`index.html` (at project root)**:
-   A direct copy at the root of your workspace for local previewing.
-
-4. **`scripts/package-itch.py`**:
+3. **`scripts/package-itch.py`**:
    A Python packaging script to re-create `fod-itch.zip` anytime you make changes:
    ```bash
    python scripts/package-itch.py

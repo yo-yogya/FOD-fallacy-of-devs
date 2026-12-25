@@ -6,7 +6,7 @@ import { spawn, spawnSync } from 'node:child_process';
 
 const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SERVER_DIR = path.join(ROOT_DIR, 'FOD-server');
-const CLIENT_DIR = path.join(ROOT_DIR, 'FOD-client');
+const CLIENT_DIR = ROOT_DIR;
 const IS_WIN = process.platform === 'win32';
 const SPAWN_BIN = IS_WIN ? (process.env.ComSpec || 'cmd.exe') : 'npm';
 
@@ -109,7 +109,7 @@ function ensureEnvFiles() {
       .replace(/^GOOGLE_CLIENT_SECRET=\s*$/m, '# GOOGLE_CLIENT_SECRET=');
     fs.writeFileSync(clientEnvPath, content, 'utf8');
     clientEnvCreated = true;
-    log('setup', 'Generated FOD-client/.env.local');
+    log('setup', 'Generated .env.local');
   }
 
   return { serverEnvCreated, clientEnvCreated };
@@ -118,7 +118,7 @@ function ensureEnvFiles() {
 function ensureDependencies() {
   const checks = [
     { dir: SERVER_DIR, name: 'FOD-server', marker: path.join(SERVER_DIR, 'node_modules', 'mongoose') },
-    { dir: CLIENT_DIR, name: 'FOD-client', marker: path.join(CLIENT_DIR, 'node_modules', 'next') },
+    { dir: CLIENT_DIR, name: 'FOD frontend (root)', marker: path.join(CLIENT_DIR, 'node_modules', 'next') },
   ];
   for (const item of checks) {
     if (!fs.existsSync(item.marker)) {
@@ -142,7 +142,7 @@ function needsClientBuild() {
     const reqFiles = JSON.parse(fs.readFileSync(reqFilesPath, 'utf8'));
     if (!reqFiles?.appDir) return true;
     if (!isSamePath(reqFiles.appDir, CLIENT_DIR)) {
-      log('setup', `Detected moved folder (${reqFiles.appDir} -> ${CLIENT_DIR}); rebuilding FOD-client...`);
+      log('setup', `Detected moved folder (${reqFiles.appDir} -> ${CLIENT_DIR}); rebuilding frontend...`);
       return true;
     }
     return false;
@@ -158,7 +158,7 @@ function ensureBuilds({ clientEnvCreated }) {
     runSync(['run', 'build'], SERVER_DIR);
   }
   if (!devMode && (buildOnly || clientEnvCreated || needsClientBuild())) {
-    log('build', 'Building FOD-client...');
+    log('build', 'Building FOD frontend...');
     runSync(['run', 'build'], CLIENT_DIR);
   }
 }
@@ -198,18 +198,24 @@ function startApps() {
   const serverPort = process.env.PORT || '4000';
   const clientPort = process.env.CLIENT_PORT || '3000';
 
-  const serverArgs = devMode ? ['run', 'dev'] : ['run', 'start'];
-  const clientArgs = devMode ? ['run', 'dev'] : ['run', 'start'];
+  const nextBin = path.join(CLIENT_DIR, 'node_modules', 'next', 'dist', 'bin', 'next');
+  const serverEntry = path.join(SERVER_DIR, 'dist', 'index.js');
 
   log('fod', `Starting backend on port ${serverPort} and frontend on http://localhost:${clientPort}...`);
 
-  const serverProc = spawn(SPAWN_BIN, npmArgs(serverArgs), {
-    cwd: SERVER_DIR,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, PORT: serverPort },
-  });
+  const serverProc = devMode
+    ? spawn(SPAWN_BIN, npmArgs(['run', 'dev']), {
+        cwd: SERVER_DIR,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, PORT: serverPort },
+      })
+    : spawn(process.execPath, [serverEntry], {
+        cwd: SERVER_DIR,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, PORT: serverPort },
+      });
 
-  const clientProc = spawn(SPAWN_BIN, npmArgs(clientArgs), {
+  const clientProc = spawn(process.execPath, [nextBin, devMode ? 'dev' : 'start', '-p', clientPort], {
     cwd: CLIENT_DIR,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, PORT: clientPort },
