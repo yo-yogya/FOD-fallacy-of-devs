@@ -1,6 +1,7 @@
 # FOD (Fallacy Of Devs)
 
-> **The Real-Time Social Deduction Coding Game Built for Developers**  
+> **The Real-Time Social Deduction Coding Game Built for Developers**
+>
 > Collaborate on real code inside a live shared editor, fix failing test suites, and uncover the Imposter sabotaging your repository before time runs out.
 
 [![Live Demo](https://img.shields.io/badge/Play%20Live-Vercel-000000?style=flat-square&logo=vercel)](https://fod-fallacy-of-devs.vercel.app/)
@@ -22,13 +23,41 @@
 
 ---
 
+## Screenshots
+
+**Landing page**
+
+![Landing page](docs/screenshots/01-landing-hero.png)
+
+**Live demo**
+
+![Live demo](docs/screenshots/02-live-demo.png)
+
+**Login**
+
+![Login](docs/screenshots/03-login.png)
+
+**Waiting room**
+
+![Waiting room](docs/screenshots/04-waiting-room.png)
+
+**Gameplay editor**
+
+![Gameplay editor](docs/screenshots/05-gameplay-editor.png)
+
+**Emergency meeting**
+
+![Emergency meeting](docs/screenshots/06-emergency-meeting.png)
+
+---
+
 ## Repository Structure
 
 ```text
 FOD-fallacy-of-devs/
 ├── src/                  # Next.js 14 App Router frontend (landing, auth, lobby, game, profile)
 ├── public/               # Static assets, hero graphics, audio, sitemap
-├── scripts/              # Build guards (check-sitemap.mjs) & itch.io packager
+├── scripts/              # Build and test scripts
 ├── FOD-server/           # Express 5 + Socket.IO + Yjs + Mongoose backend
 │   ├── src/
 │   │   ├── config/       # Env validation, CORS, MongoDB Atlas + local fallback
@@ -38,7 +67,6 @@ FOD-fallacy-of-devs/
 │   │   ├── socket/       # Room, editor/Yjs, tasks, chat, imposter, meeting handlers
 │   │   └── tests/        # Evaluator, stub-guard, and sandbox isolation smoke tests
 │   └── render.yaml       # Deployment reference in repo root -> /render.yaml
-├── itch/                 # Standalone HTML5 browser edition (itch/fod-itch.zip)
 ├── server.mjs            # Portable full-stack launcher (auto-setup + rebuild on folder move)
 ├── start.bat             # Windows double-click launcher
 ├── vercel.json           # Root Next.js Vercel preset configuration
@@ -49,6 +77,7 @@ FOD-fallacy-of-devs/
 
 ## Key Features & Architecture
 
+- **Progression & Cosmetics:** Earn XP, equip cosmetics, and view match history from your profile. Equipped items appear in the lobby and game.
 - **Real-Time Collaborative Editor:** Powered by **Monaco Editor** and **Yjs CRDTs**, keeping cursors, incremental edits, protected code regions, and test verdicts synced over WebSockets (with optional Redis `Y.Doc` persistence via `REDIS_URL`).
 - **Process-Isolated Code Sandbox (`FOD-server/src/services/taskRunner.service.ts`):**
   - **JavaScript:** Executes user submissions in a disposable Node subprocess (`--max-old-space-size=64`, `--disallow-code-generation-from-strings`, stripped environment) running an isolated `vm` context per test case.
@@ -125,7 +154,6 @@ npm run setup      # Only create missing .env files, install deps, and build
 npm run lint         # Run Next.js ESLint checks
 npm run build        # Validate sitemap & build Next.js production bundle
 npm run test:e2e     # Boot full stack & run live Socket.IO multiplayer E2E checks
-npm run package:itch # Build itch/fod-itch.zip HTML5 distribution
 ```
 
 ### Backend Tests & Checks (`FOD-server/`)
@@ -135,12 +163,6 @@ npx tsc --noEmit   # TypeScript check
 npm test           # Run evaluator, stub-guard, async runner, and sandbox isolation tests
 npm run build      # Compile dist/index.js
 ```
-
----
-
-## itch.io HTML5 Edition
-
-A standalone HTML5 wrapper (`itch/index.html`) with local solo Developer/Imposter practice modes and configurable live multiplayer server connection is packaged at [`itch/fod-itch.zip`](./itch/fod-itch.zip). See [ITCH_PUBLISHING_GUIDE.md](./ITCH_PUBLISHING_GUIDE.md) for upload instructions.
 
 ---
 
