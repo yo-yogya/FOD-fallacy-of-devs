@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Avatar } from '@/components/ui/Avatar';
+import { findCosmeticItem } from '@/lib/cosmetics';
 import { PlayerState } from '@/types/game';
 
 interface Props {
@@ -8,21 +9,34 @@ interface Props {
 }
 
 export function PlayerSlot({ player, index }: Props) {
+  const skin = player?.cosmetics?.selectedSkin && player.cosmetics.selectedSkin !== 'default'
+    ? findCosmeticItem(player.cosmetics.selectedSkin)
+    : undefined;
+  const hat = player?.cosmetics?.selectedHat && player.cosmetics.selectedHat !== 'none'
+    ? findCosmeticItem(player.cosmetics.selectedHat)
+    : undefined;
+  const ringColor = skin?.accent ?? player?.color;
+
   return (
     <motion.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: index * 0.05 }}
       className="flex items-center gap-3 p-3 rounded-lg"
-      style={{ background: 'var(--bg-hover)', border: '1px solid var(--border)' }}
+      style={{
+        background: 'var(--bg-hover)',
+        border: skin ? `1px solid ${skin.accent}` : '1px solid var(--border)',
+      }}
     >
       {player ? (
         <>
-          <Avatar src={player.avatarUrl} name={player.displayName} color={player.color} size="sm" />
+          <Avatar src={player.avatarUrl} name={player.displayName} color={ringColor} size="sm" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{player.displayName}</p>
+            <p className="text-sm font-medium truncate">
+              {hat ? `${hat.icon} ` : ''}{player.displayName}
+            </p>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              {player.readyToStart ? '✓ Ready' : 'Waiting...'}
+              {skin ? `${skin.name} · ` : ''}{player.readyToStart ? '✓ Ready' : 'Waiting...'}
             </p>
           </div>
           {player.readyToStart && (

@@ -269,13 +269,6 @@ export default function RoleDossiersSection() {
         </div>
       </motion.div>
 
-      <style>{`
-        @media (max-width: 768px) {
-          #roles .section-container > div:last-child {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

@@ -98,16 +98,7 @@ export default function Navbar() {
   }, [accountOpen]);
 
   return (
-    <>
-      <style>{`
-        @media (max-width: 900px) {
-          .nav-links-desktop { display: none !important; }
-          .nav-auth-desktop { display: none !important; }
-          .hamburger-btn { display: flex !important; }
-        }
-      `}</style>
-
-      <nav
+    <nav
         style={{
           position: 'fixed',
           top: 0,
@@ -681,6 +672,5 @@ export default function Navbar() {
           </div>
         )}
       </nav>
-    </>
   );
 }

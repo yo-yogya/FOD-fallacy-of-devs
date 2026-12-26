@@ -4,8 +4,36 @@ import nodemailer from 'nodemailer';
 export const runtime = 'nodejs';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RATE_WINDOW_MS = 15 * 60 * 1000;
+const RATE_MAX_REQUESTS = 5;
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkContactRateLimit(req: Request): boolean {
+  const forwarded = req.headers.get('x-forwarded-for');
+  const ip = forwarded ? forwarded.split(',')[0].trim() : req.headers.get('x-real-ip') || 'unknown';
+  const now = Date.now();
+  const existing = rateBuckets.get(ip);
+
+  if (!existing || now >= existing.resetAt) {
+    if (rateBuckets.size > 1000) rateBuckets.clear();
+    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return true;
+  }
+  if (existing.count >= RATE_MAX_REQUESTS) {
+    return false;
+  }
+  existing.count += 1;
+  return true;
+}
 
 export async function POST(req: Request) {
+  if (!checkContactRateLimit(req)) {
+    return NextResponse.json(
+      { ok: false, error: 'Too many messages sent. Please try again in 15 minutes.' },
+      { status: 429 }
+    );
+  }
+
   let body: { name?: string; email?: string; type?: string; message?: string };
   try {
     body = await req.json();

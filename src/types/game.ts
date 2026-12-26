@@ -19,6 +19,7 @@ export interface PlayerState {
   tasksCompleted: string[];
   cursorPosition: { line: number; column: number } | null;
   color: string;
+  cosmetics?: { selectedSkin: string; selectedHat: string };
   readyToStart: boolean;
 }
 
@@ -68,6 +69,7 @@ export interface GameState {
   language: string;
   skillLevel: 'beginner' | 'intermediate' | 'advanced';
   maxPlayers: number;
+  minPlayers?: number;
   players: PlayerState[];
   tasks: Task[];
   mainTestCases: MainTestCaseState[];

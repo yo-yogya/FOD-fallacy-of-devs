@@ -2,7 +2,7 @@ import { Server } from 'socket.io';
 import { AuthenticatedSocket } from '../middleware/socketAuth';
 import * as gameService from '../../services/game.service';
 import { endGame } from '../../services/game.service';
-import { runTestCases } from '../../services/taskRunner.service';
+import { runTestCasesAsync } from '../../services/taskRunner.service';
 import { logger } from '../../utils/logger';
 
 export function registerTaskHandlers(io: Server, socket: AuthenticatedSocket): void {
@@ -38,7 +38,7 @@ export function registerTaskHandlers(io: Server, socket: AuthenticatedSocket): v
       // Bug fix: use task.language (each task declares its own language), NOT
       // game.language. A C++ lobby can contain Python tasks and vice-versa.
       const taskLanguage = (task as any).language ?? game.language;
-      const { supported, allPassed, verdicts, note } = runTestCases(
+      const { supported, allPassed, verdicts, note } = await runTestCasesAsync(
         taskLanguage,
         submittedCode,
         task.testCases ?? []

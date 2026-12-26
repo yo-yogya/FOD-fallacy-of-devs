@@ -102,7 +102,7 @@ setInterval(() => {
   if (flushPromises.length > 0) {
     Promise.allSettled(flushPromises).catch(() => { /* allSettled never rejects */ });
   }
-}, 60000);
+}, 60000).unref();
 
 export async function createRoom(
   language: string,
@@ -110,7 +110,8 @@ export async function createRoom(
   maxPlayers: number = 8
 ): Promise<IGame> {
   const roomCode = generateRoomCode();
-  const clampedMax = Math.min(10, Math.max(4, maxPlayers));
+  const minAllowed = Math.min(4, env.MIN_PLAYERS);
+  const clampedMax = Math.min(env.MAX_PLAYERS, Math.max(minAllowed, maxPlayers));
   const game = new Game({ roomCode, language, skillLevel, maxPlayers: clampedMax });
   await game.save();
   liveGames.set(roomCode, game);
@@ -161,7 +162,8 @@ export async function addPlayerToGame(
   userId: string,
   socketId: string,
   displayName: string,
-  avatarUrl: string
+  avatarUrl: string,
+  cosmetics?: { selectedSkin: string; selectedHat: string }
 ): Promise<IGame | null> {
   const game = await getOrLoadGame(roomCode);
   if (!game) return null;
@@ -171,6 +173,7 @@ export async function addPlayerToGame(
     // Reconnect (must be allowed even when the room is at maxPlayers)
     game.players[existingIdx].socketId = socketId;
     game.players[existingIdx].isConnected = true;
+    if (cosmetics) game.players[existingIdx].cosmetics = cosmetics;
   } else {
     if (game.players.length >= game.maxPlayers) return null;
     const color = PLAYER_COLORS[game.players.length % PLAYER_COLORS.length];
@@ -185,6 +188,7 @@ export async function addPlayerToGame(
       tasksCompleted: [],
       cursorPosition: null,
       color,
+      cosmetics: cosmetics ?? { selectedSkin: 'default', selectedHat: 'none' },
       readyToStart: false,
     };
     game.players.push(player);
@@ -686,6 +690,7 @@ export function sanitizeGame(game: IGame, requesterUserId?: string): object {
   const hideRoles = game.phase !== 'waiting' && game.phase !== 'results';
   return {
     ...obj,
+    minPlayers: env.MIN_PLAYERS,
     players: (obj.players as IPlayerState[]).map((p) => ({
       ...p,
       role: hideRoles && p.userId !== requesterUserId ? 'good-coder' : p.role,

@@ -18,7 +18,14 @@ export function useGameEvents(socket: AppSocket | null, roomCode: string) {
     const chatStore = useChatStore.getState();
     const meetingStore = useMeetingStore.getState();
 
-    gameStore.setRoomError(null);
+    // Clear stale room/chat/meeting state whenever joining a different room.
+    if (gameStore.game && gameStore.game.roomCode !== roomCode) {
+      gameStore.reset();
+      chatStore.clear();
+      meetingStore.endMeeting();
+    } else {
+      gameStore.setRoomError(null);
+    }
     socket.emit('room:join', { roomCode });
 
     const onRoomState = (game: GameState) => {
@@ -213,6 +220,11 @@ export function useGameEvents(socket: AppSocket | null, roomCode: string) {
       if (lockTimerRef.current) {
         clearTimeout(lockTimerRef.current);
         lockTimerRef.current = null;
+      }
+      const latestGame = useGameStore.getState().game;
+      if (latestGame?.roomCode === roomCode && latestGame.phase === 'waiting') {
+        socket.emit('room:leave', { roomCode });
+        useGameStore.getState().reset();
       }
       socket.off('room:state', onRoomState);
       socket.off('room:error', onRoomError);

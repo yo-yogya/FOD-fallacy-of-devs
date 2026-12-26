@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BlogPost, blogPosts } from '@/lib/blog-data';
 import { formatDate } from '@/lib/dateUtils';
@@ -18,12 +17,7 @@ const categoryColors: Record<string, string> = {
 };
 
 export default function BlogPostClient({ post }: { post: BlogPost }) {
-  const [mounted, setMounted] = useState(false);
   const { triggerCinematic } = useCinematic();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const color = categoryColors[post.category] || '#a3ea2a';
   const formattedDate = formatDate(post.date, 'long');
@@ -44,65 +38,6 @@ export default function BlogPostClient({ post }: { post: BlogPost }) {
         fontFamily: "'Inter', sans-serif",
       }}
     >
-      <style>{`
-        .blog-content h2 {
-          font-family: 'Press Start 2P', monospace;
-          font-size: 14px;
-          color: #f8fafc;
-          line-height: 1.8;
-          margin: 40px 0 16px;
-          padding-bottom: 8px;
-          border-bottom: 2px solid #2b3954;
-        }
-        .blog-content h3 {
-          font-family: 'Press Start 2P', monospace;
-          font-size: 10px;
-          color: #a3ea2a;
-          line-height: 1.8;
-          margin: 28px 0 12px;
-        }
-        .blog-content p {
-          font-family: 'Inter', sans-serif;
-          font-size: 16px;
-          color: #cbd5e1;
-          line-height: 1.85;
-          margin: 0 0 20px;
-        }
-        .blog-content ul {
-          margin: 0 0 20px;
-          padding-left: 24px;
-        }
-        .blog-content li {
-          font-family: 'Inter', sans-serif;
-          font-size: 16px;
-          color: #cbd5e1;
-          line-height: 1.85;
-          margin-bottom: 8px;
-        }
-        .blog-content li strong {
-          color: #f8fafc;
-          font-weight: 700;
-        }
-        .blog-content code {
-          font-family: 'Courier New', monospace;
-          font-size: 13px;
-          background: #212c42;
-          border: 1px solid #334155;
-          padding: 2px 6px;
-          color: #a3ea2a;
-        }
-        .blog-content pre code {
-          background: transparent;
-          border: none;
-          padding: 0;
-          color: inherit;
-        }
-        .blog-content strong {
-          color: #f8fafc;
-          font-weight: 700;
-        }
-      `}</style>
-
       {/* Breadcrumb nav */}
       <div
         style={{

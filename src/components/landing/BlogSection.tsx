@@ -79,15 +79,7 @@ export default function BlogSection() {
             marginBottom: 20,
           }}
         >
-          <div
-            className="blog-card"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '200px 1fr',
-              gap: 0,
-              overflow: 'hidden',
-            }}
-          >
+          <div className="blog-card blog-featured-card">
             <div
               style={{
                 background: POSTS[0].color,

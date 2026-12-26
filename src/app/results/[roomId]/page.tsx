@@ -1,5 +1,4 @@
 'use client';
-import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
@@ -13,10 +12,8 @@ interface Props {
 
 export default function ResultsPage({ params }: Props) {
   void params;
-  const { data: session } = useSession();
   const router = useRouter();
   const { game, myRole, reset } = useGameStore();
-  const _userId = (session?.user as { id?: string })?.id ?? '';
 
   if (!game || !game.winner) {
     return (

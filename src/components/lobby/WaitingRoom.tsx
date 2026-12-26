@@ -6,6 +6,7 @@ import { GameState } from '@/types/game';
 interface Props {
   game: GameState;
   myUserId: string;
+  roomError?: string | null;
   onReady: () => void;
   onForceStart: () => void;
   onSettingsChange: (key: keyof GameState['settings'], value: number) => void;
@@ -36,11 +37,13 @@ const VOTING_OPTIONS = [
 
 const TASK_OPTIONS = [3, 5, 7, 10];
 
-export function WaitingRoom({ game, myUserId: _myUserId, onReady, onForceStart, onSettingsChange, isReady, isAdmin }: Props) {
+export function WaitingRoom({ game, roomError, onReady, onForceStart, onSettingsChange, isReady, isAdmin }: Props) {
   const slots = Array.from({ length: game.maxPlayers ?? 8 }, (_, i) => game.players[i] ?? null);
   const connectedCount = game.players.filter((p) => p.isConnected).length;
   const readyCount = game.players.filter((p) => p.readyToStart).length;
   const maxPlayers = game.maxPlayers ?? 8;
+  const minPlayers = game.minPlayers ?? 4;
+  const canForceStart = connectedCount >= minPlayers;
 
   const settings = game.settings ?? { imposterCount: 1, tasksPerPlayer: 5, impostorCooldownMs: 60000, discussionTimeMs: 60000, votingTimeMs: 30000 };
 
@@ -92,13 +95,19 @@ export function WaitingRoom({ game, myUserId: _myUserId, onReady, onForceStart, 
             style={{ color: 'var(--text-muted)', fontFamily: 'Space Mono, monospace' }}>
             <span>{readyCount}/{connectedCount} ready</span>
             <span className="text-right">
-              {connectedCount < 4
-                ? `Need ${4 - connectedCount} more`
+              {connectedCount < minPlayers
+                ? `Need ${minPlayers - connectedCount} more`
                 : connectedCount >= maxPlayers
                 ? 'Lobby full!'
                 : 'Waiting...'}
             </span>
           </div>
+
+          {roomError && (
+            <p className="text-xs text-rose-400 font-mono mb-3 text-center">
+              {roomError}
+            </p>
+          )}
 
           {/* Ready up button */}
           <button
@@ -112,13 +121,26 @@ export function WaitingRoom({ game, myUserId: _myUserId, onReady, onForceStart, 
 
           {/* Admin start */}
           {isAdmin && (
-            <button
-              onClick={onForceStart}
-              className="pixel-btn pixel-btn-blue w-full py-3"
-              style={{ fontSize: '10px' }}
-            >
-              ▶  START GAME
-            </button>
+            <div>
+              <button
+                onClick={onForceStart}
+                disabled={!canForceStart}
+                className="pixel-btn pixel-btn-blue w-full py-3"
+                style={{
+                  fontSize: '10px',
+                  opacity: canForceStart ? 1 : 0.55,
+                  cursor: canForceStart ? 'pointer' : 'not-allowed',
+                }}
+                title={canForceStart ? 'Start match now' : `Need at least ${minPlayers} connected players to start`}
+              >
+                ▶  START GAME
+              </button>
+              {!canForceStart && (
+                <p className="text-xs text-center mt-2" style={{ color: 'var(--text-muted)', fontFamily: 'Space Mono, monospace' }}>
+                  Requires at least {minPlayers} players to start
+                </p>
+              )}
+            </div>
           )}
         </div>
 

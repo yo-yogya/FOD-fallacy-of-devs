@@ -2,19 +2,32 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { api } from '@/lib/api';
+import { findCosmeticItem } from '@/lib/cosmetics';
 import { UserProfile } from '@/types/user';
+
+interface MatchHistoryEntry {
+  _id: string;
+  roomCode: string;
+  language: string;
+  winner: 'good-coders' | 'imposters';
+  durationMs: number;
+  playedAt: string;
+  players: { userId: string; role: 'good-coder' | 'imposter'; tasksCompleted: number }[];
+}
 
 export default function ProfilePage() {
   const { data: session } = useSession();
   const router = useRouter();
-  const token = (session as { accessToken?: string })?.accessToken;
+  const token = (session as { accessToken?: string } | null)?.accessToken;
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [history, setHistory] = useState<MatchHistoryEntry[]>([]);
   const [linkPass, setLinkPass] = useState('');
   const [linkLoading, setLinkLoading] = useState(false);
   const [linkFeedback, setLinkFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -22,6 +35,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!token) return;
     api.get<UserProfile>('/users/me', token).then(setUser).catch(console.error);
+    api.get<MatchHistoryEntry[]>('/users/me/history', token).then(setHistory).catch(() => {});
   }, [token]);
 
   async function handleLinkPassword(e: React.FormEvent) {
@@ -67,6 +81,8 @@ export default function ProfilePage() {
 
   const xpForNextLevel = user.stats.level * 500;
   const xpProgress = Math.min(100, (user.stats.xp % xpForNextLevel) / xpForNextLevel * 100);
+  const equippedSkin = findCosmeticItem(user.cosmetics?.selectedSkin ?? 'default');
+  const equippedHat = findCosmeticItem(user.cosmetics?.selectedHat ?? 'none');
 
   return (
     <main className="pixel-bg min-h-screen py-10 px-4">
@@ -178,7 +194,7 @@ export default function ProfilePage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
-          className="grid grid-cols-2 sm:grid-cols-3 gap-3"
+          className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6"
         >
           {[
             { label: 'Games Played', value: user.stats.gamesPlayed, icon: '🎮' },
@@ -206,6 +222,71 @@ export default function ProfilePage() {
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{stat.label}</p>
             </motion.div>
           ))}
+        </motion.div>
+
+        {/* Equipped Loadout */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.25 }}
+          className="game-panel p-5 mb-6 flex items-center justify-between flex-wrap gap-3"
+        >
+          <div className="space-y-1">
+            <p className="pixel-font" style={{ fontSize: 9, color: 'var(--text-primary)' }}>
+              EQUIPPED LOADOUT
+            </p>
+            <p className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+              Skin: <span style={{ color: '#f8fafc' }}>{equippedSkin ? `${equippedSkin.icon} ${equippedSkin.name}` : 'Default'}</span>
+              {' · '}
+              Emblem: <span style={{ color: '#f8fafc' }}>{equippedHat ? `${equippedHat.icon} ${equippedHat.name}` : 'None'}</span>
+            </p>
+          </div>
+          <Link href="/shop" className="pixel-btn pixel-btn-blue py-2 px-4" style={{ fontSize: '9px' }}>
+            🛒 CUSTOMIZE
+          </Link>
+        </motion.div>
+
+        {/* Recent Match History */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="game-panel p-5"
+        >
+          <p className="pixel-font mb-4" style={{ fontSize: 9, color: 'var(--text-primary)' }}>
+            RECENT MATCHES
+          </p>
+          {history.length === 0 ? (
+            <p className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+              No completed matches yet. Play a match to build your history and earn XP!
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {history.map((m) => {
+                const myEntry = m.players.find((p) => p.userId === user.googleId);
+                const myRole = myEntry?.role ?? 'good-coder';
+                const won =
+                  (m.winner === 'good-coders' && myRole === 'good-coder') ||
+                  (m.winner === 'imposters' && myRole === 'imposter');
+                return (
+                  <div
+                    key={m._id}
+                    className="flex items-center justify-between flex-wrap gap-2 px-3 py-2 text-xs font-mono"
+                    style={{ background: '#0d1321', border: '1px solid #334155' }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Badge variant={won ? 'green' : 'red'}>{won ? 'WIN' : 'LOSS'}</Badge>
+                      <span style={{ color: '#f8fafc' }}>Room {m.roomCode}</span>
+                      <span style={{ color: 'var(--text-muted)' }}>· {m.language}</span>
+                    </div>
+                    <div style={{ color: 'var(--text-muted)' }}>
+                      {myRole === 'imposter' ? 'Imposter' : 'Developer'} · {myEntry?.tasksCompleted ?? 0} tasks
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </motion.div>
       </div>
     </main>

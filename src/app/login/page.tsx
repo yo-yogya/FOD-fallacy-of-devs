@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
+import { useServerWarmup } from '@/hooks/useServerWarmup';
 import { Eye, EyeOff } from 'lucide-react';
 
 type Tab = 'guest' | 'google' | 'email';
@@ -57,6 +58,12 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+  const [isLocalHost, setIsLocalHost] = useState(false);
+  const serverWarmup = useServerWarmup();
+
+  useEffect(() => {
+    setIsLocalHost(/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname));
+  }, []);
 
   useEffect(() => {
     getProviders()
@@ -178,6 +185,19 @@ function LoginContent() {
             SIGN IN TO PLAY
           </p>
 
+          {serverWarmup === 'waking' && (
+            <div
+              className="mb-4 px-3 py-2 text-xs text-center font-mono"
+              style={{
+                background: 'rgba(250, 204, 21, 0.1)',
+                border: '1px solid rgba(250, 204, 21, 0.35)',
+                color: '#facc15',
+              }}
+            >
+              Waking game server — first request may take a few seconds...
+            </div>
+          )}
+
           {reasonMessage && (
             <div
               className="mb-4 px-3 py-2 rounded text-xs"
@@ -282,13 +302,19 @@ function LoginContent() {
                   }}
                 >
                   <p className="font-bold" style={{ color: '#facc15' }}>
-                    Google OAuth keys missing in .env.local
+                    Google Sign-In is not enabled yet
                   </p>
                   <p style={{ color: 'var(--text-muted)' }}>
-                    Add <code style={{ color: '#a3ea2a' }}>GOOGLE_CLIENT_ID</code> and{' '}
-                    <code style={{ color: '#a3ea2a' }}>GOOGLE_CLIENT_SECRET</code> to{' '}
-                    <code style={{ color: '#a3ea2a' }}>.env.local</code> with callback URI{' '}
-                    <code style={{ color: '#38bdf8' }}>http://localhost:3000/api/auth/callback/google</code>, then restart the app.
+                    {isLocalHost ? (
+                      <>
+                        Add <code style={{ color: '#a3ea2a' }}>GOOGLE_CLIENT_ID</code> and{' '}
+                        <code style={{ color: '#a3ea2a' }}>GOOGLE_CLIENT_SECRET</code> to{' '}
+                        <code style={{ color: '#a3ea2a' }}>.env.local</code> with callback URI{' '}
+                        <code style={{ color: '#38bdf8' }}>http://localhost:3000/api/auth/callback/google</code>, then restart the app.
+                      </>
+                    ) : (
+                      'Google OAuth credentials are not configured on this deployment. Sign in with Guest or Email instead.'
+                    )}
                   </p>
                 </div>
               )}

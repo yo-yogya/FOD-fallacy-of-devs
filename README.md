@@ -57,7 +57,7 @@
 FOD-fallacy-of-devs/
 ├── src/                  # Next.js 14 App Router frontend (landing, auth, lobby, game, profile)
 ├── public/               # Static assets, hero graphics, audio, sitemap
-├── scripts/              # Build and deployment scripts
+├── scripts/              # Build and test scripts
 ├── FOD-server/           # Express 5 + Socket.IO + Yjs + Mongoose backend
 │   ├── src/
 │   │   ├── config/       # Env validation, CORS, MongoDB Atlas + local fallback
@@ -77,6 +77,7 @@ FOD-fallacy-of-devs/
 
 ## Key Features & Architecture
 
+- **Progression & Cosmetics:** Earn XP, equip cosmetics, and view match history from your profile. Equipped items appear in the lobby and game.
 - **Real-Time Collaborative Editor:** Powered by **Monaco Editor** and **Yjs CRDTs**, keeping cursors, incremental edits, protected code regions, and test verdicts synced over WebSockets (with optional Redis `Y.Doc` persistence via `REDIS_URL`).
 - **Process-Isolated Code Sandbox (`FOD-server/src/services/taskRunner.service.ts`):**
   - **JavaScript:** Executes user submissions in a disposable Node subprocess (`--max-old-space-size=64`, `--disallow-code-generation-from-strings`, stripped environment) running an isolated `vm` context per test case.
@@ -152,6 +153,7 @@ npm run dev:all    # Start frontend & backend together in watch/dev mode
 npm run setup      # Only create missing .env files, install deps, and build
 npm run lint         # Run Next.js ESLint checks
 npm run build        # Validate sitemap & build Next.js production bundle
+npm run test:e2e     # Boot full stack & run live Socket.IO multiplayer E2E checks
 ```
 
 ### Backend Tests & Checks (`FOD-server/`)

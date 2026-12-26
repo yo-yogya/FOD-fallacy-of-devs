@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { MainTestCaseState, PlayerState } from '@/types/game';
 import { Avatar } from '@/components/ui/Avatar';
+import { findCosmeticItem } from '@/lib/cosmetics';
 
 interface Props {
   players: PlayerState[];
@@ -22,7 +23,14 @@ export function PlayerList({ players, myUserId, testCases = [] }: Props) {
         </h3>
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
-        {players.map((player) => (
+        {players.map((player) => {
+          const skin = player.cosmetics?.selectedSkin && player.cosmetics.selectedSkin !== 'default'
+            ? findCosmeticItem(player.cosmetics.selectedSkin)
+            : undefined;
+          const hat = player.cosmetics?.selectedHat && player.cosmetics.selectedHat !== 'none'
+            ? findCosmeticItem(player.cosmetics.selectedHat)
+            : undefined;
+          return (
           <div
             key={player.userId}
             className="flex items-center gap-2 p-2 rounded-lg transition-colors"
@@ -33,10 +41,10 @@ export function PlayerList({ players, myUserId, testCases = [] }: Props) {
               boxShadow: 'none',
             }}
           >
-            <Avatar src={player.avatarUrl} name={player.displayName} color={player.color} size="sm" />
+            <Avatar src={player.avatarUrl} name={player.displayName} color={skin?.accent ?? player.color} size="sm" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">
-                {player.displayName}
+                {hat ? `${hat.icon} ` : ''}{player.displayName}
                 {player.userId === myUserId && (
                   <span className="ml-1 text-xs" style={{ color: 'var(--text-muted)' }}>(you)</span>
                 )}
@@ -53,7 +61,8 @@ export function PlayerList({ players, myUserId, testCases = [] }: Props) {
               }}
             />
           </div>
-        ))}
+          );
+        })}
 
         {total > 0 && (
           <div className="mt-3 pt-2" style={{ borderTop: '1px solid var(--border)' }}>

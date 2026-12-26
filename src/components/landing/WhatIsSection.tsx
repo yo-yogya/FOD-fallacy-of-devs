@@ -24,14 +24,7 @@ const FEATURE_PILLS = ['REAL CODE', 'REAL DECEPTION', 'REAL FUN'];
 
 export default function WhatIsSection() {
   return (
-    <>
-      <style>{`
-        @media (max-width: 900px) {
-          .what-is-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
-
-      <section
+    <section
         id="what-is"
         style={{
           padding: '100px 0',
@@ -296,6 +289,5 @@ export default function WhatIsSection() {
           </div>
         </motion.div>
       </section>
-    </>
   );
 }

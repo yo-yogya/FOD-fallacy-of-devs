@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useCinematic } from './CinematicProvider';
@@ -53,12 +53,7 @@ const STORY_PARAGRAPH: React.CSSProperties = {
 };
 
 export default function AboutPageClient() {
-  const [mounted, setMounted] = useState(false);
   const { triggerCinematic } = useCinematic();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   return (
     <div style={{ background: '#161e2d', minHeight: '100vh' }}>

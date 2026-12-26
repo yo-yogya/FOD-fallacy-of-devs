@@ -19,6 +19,7 @@ export interface IPlayerState {
   tasksCompleted: string[];
   cursorPosition: { line: number; column: number } | null;
   color: string;
+  cosmetics?: { selectedSkin: string; selectedHat: string };
   readyToStart: boolean;
 }
 
@@ -105,6 +106,7 @@ const PlayerStateSchema = new Schema<IPlayerState>(
     tasksCompleted: { type: [String], default: [] },
     cursorPosition: { type: Schema.Types.Mixed, default: null },
     color: { type: String, default: '#ffffff' },
+    cosmetics: { type: Schema.Types.Mixed, default: { selectedSkin: 'default', selectedHat: 'none' } },
     readyToStart: { type: Boolean, default: false },
   },
   { _id: false }

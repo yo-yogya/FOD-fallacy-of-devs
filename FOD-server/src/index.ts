@@ -17,6 +17,7 @@ import matchmakingRoutes from './routes/matchmaking.routes';
 import healthRoutes from './routes/health.routes';
 
 const app = express();
+app.set('trust proxy', 1);
 const httpServer = http.createServer(app);
 
 // ─── Compression ─────────────────────────────────────────────────────────────

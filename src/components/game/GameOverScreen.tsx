@@ -57,7 +57,7 @@ function calcXp(player: PlayerState, winner: GameState['winner']): number {
 
 const IDLE_TIMEOUT_MS = 120000;
 
-export function GameOverScreen({ game, myUserId, myRole: _myRole, socket, onPlayAgain }: Props) {
+export function GameOverScreen({ game, myUserId, socket, onPlayAgain }: Props) {
   const router = useRouter();
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
