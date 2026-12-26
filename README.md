@@ -122,8 +122,9 @@ Because the Next.js frontend lives directly at the repository root, keep **Root 
 npm start          # Setup, build if needed, and launch both frontend (:3000) & backend (:4000)
 npm run dev:all    # Start frontend & backend together in watch/dev mode
 npm run setup      # Only create missing .env files, install deps, and build
-npm run lint       # Run Next.js ESLint checks
-npm run build      # Validate sitemap & build Next.js production bundle
+npm run lint         # Run Next.js ESLint checks
+npm run build        # Validate sitemap & build Next.js production bundle
+npm run test:e2e     # Boot full stack & run live Socket.IO multiplayer E2E checks
 npm run package:itch # Build itch/fod-itch.zip HTML5 distribution
 ```
 

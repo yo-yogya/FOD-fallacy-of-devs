@@ -4,6 +4,7 @@ import * as gameService from '../../services/game.service';
 import { endGame } from '../../services/game.service';
 import * as sessionManager from '../../services/sessionManager.service';
 import { Game } from '../../models/Game.model';
+import { User } from '../../models/User.model';
 import { clearYDoc, getOrCreateYDoc, encodeRoomYDocState } from './editor.handler';
 import { clearMeetingState, checkEarlyVoteCompletion } from './meeting.handler';
 import { env } from '../../config/env';
@@ -145,12 +146,18 @@ export function registerRoomHandlers(io: Server, socket: AuthenticatedSocket): v
       return;
     }
 
+    const userDoc = await User.findOne({ googleId: socket.userId }).select('cosmetics').lean().catch(() => null);
+    const cosmetics = userDoc?.cosmetics
+      ? { selectedSkin: userDoc.cosmetics.selectedSkin, selectedHat: userDoc.cosmetics.selectedHat }
+      : { selectedSkin: 'default', selectedHat: 'none' };
+
     const game = await gameService.addPlayerToGame(
       roomCode,
       socket.userId,
       socket.id,
       socket.displayName,
-      socket.avatarUrl
+      socket.avatarUrl,
+      cosmetics
     );
 
     if (!game) {

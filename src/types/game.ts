@@ -19,6 +19,7 @@ export interface PlayerState {
   tasksCompleted: string[];
   cursorPosition: { line: number; column: number } | null;
   color: string;
+  cosmetics?: { selectedSkin: string; selectedHat: string };
   readyToStart: boolean;
 }
 

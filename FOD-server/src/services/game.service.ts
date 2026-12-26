@@ -162,7 +162,8 @@ export async function addPlayerToGame(
   userId: string,
   socketId: string,
   displayName: string,
-  avatarUrl: string
+  avatarUrl: string,
+  cosmetics?: { selectedSkin: string; selectedHat: string }
 ): Promise<IGame | null> {
   const game = await getOrLoadGame(roomCode);
   if (!game) return null;
@@ -172,6 +173,7 @@ export async function addPlayerToGame(
     // Reconnect (must be allowed even when the room is at maxPlayers)
     game.players[existingIdx].socketId = socketId;
     game.players[existingIdx].isConnected = true;
+    if (cosmetics) game.players[existingIdx].cosmetics = cosmetics;
   } else {
     if (game.players.length >= game.maxPlayers) return null;
     const color = PLAYER_COLORS[game.players.length % PLAYER_COLORS.length];
@@ -186,6 +188,7 @@ export async function addPlayerToGame(
       tasksCompleted: [],
       cursorPosition: null,
       color,
+      cosmetics: cosmetics ?? { selectedSkin: 'default', selectedHat: 'none' },
       readyToStart: false,
     };
     game.players.push(player);

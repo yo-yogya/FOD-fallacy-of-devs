@@ -5,4 +5,5 @@ server.mjs
 start.bat
 ITCH_PUBLISHING_GUIDE.md
 scripts/*.py
+scripts/test-e2e.mjs
 __pycache__/
