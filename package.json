@@ -13,6 +13,7 @@
     "build": "next build",
     "build:all": "node server.mjs --build",
     "lint": "next lint",
+    "test:e2e": "node scripts/test-e2e.mjs",
     "package:itch": "python scripts/package-itch.py",
     "serve:itch": "npx serve itch -p 8080"
   },
