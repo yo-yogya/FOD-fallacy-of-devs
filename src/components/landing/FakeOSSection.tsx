@@ -10,22 +10,23 @@ const OS_MENU = [
   { key: '5', label: 'PLAY NOW', desc: 'Skip the briefing. Enter the mission. Trust no one.', action: '/lobby', color: '#7c3aed' },
 ];
 
+const BOOT_LINES = [
+  'FOD OS v1.0.7 [RETRO BUILD]',
+  'Copyright (c) 2024 FOD Corp. All rights reserved.',
+  '',
+  'Initializing game kernel...',
+  'Loading player registry...    OK',
+  'Establishing Socket.IO bridge...    OK',
+  'Mounting challenge database...    OK',
+  'Starting social deduction engine...    OK',
+  '',
+  '[ SYSTEM READY ]',
+  '',
+  'Select an option below to continue:',
+];
+
 export default function FakeOSSection() {
   const [selected, setSelected] = useState<string | null>(null);
-  const [bootLines, setBootLines] = useState([
-    'FOD OS v1.0.7 [RETRO BUILD]',
-    'Copyright (c) 2024 FOD Corp. All rights reserved.',
-    '',
-    'Initializing game kernel...',
-    'Loading player registry...    OK',
-    'Establishing Socket.IO bridge...    OK',
-    'Mounting challenge database...    OK',
-    'Starting social deduction engine...    OK',
-    '',
-    '[ SYSTEM READY ]',
-    '',
-    'Select an option below to continue:',
-  ]);
   const { triggerCinematic } = useCinematic();
 
   return (
@@ -67,7 +68,7 @@ export default function FakeOSSection() {
             {/* OS body */}
             <div className="os-body">
               {/* Boot sequence */}
-              {bootLines.map((line, i) => (
+              {BOOT_LINES.map((line, i) => (
                 <div key={i} style={{
                   color: line.includes('OK') ? '#16a34a' : line.includes('READY') ? '#fff' : '#16a34a',
                   fontWeight: line.includes('READY') ? 700 : 400,

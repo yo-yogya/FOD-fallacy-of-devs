@@ -20,22 +20,26 @@ export function MeetingModal({ socket, roomCode, myUserId }: Props) {
   const [discussionTime, setDiscussionTime] = useState(0);
   const [votingTime, setVotingTime] = useState(0);
 
+  const meetingPhase = meeting?.phase;
+  const discussionMs = meeting?.discussionMs;
+  const votingMs = meeting?.votingMs;
+
   useEffect(() => {
-    if (!meeting) return;
+    if (!meetingPhase) return;
     let t: ReturnType<typeof setInterval>;
 
-    if (meeting.phase === 'discussion') {
-      const secs = Math.round(meeting.discussionMs / 1000);
+    if (meetingPhase === 'discussion' && discussionMs !== undefined) {
+      const secs = Math.round(discussionMs / 1000);
       setDiscussionTime(secs);
       t = setInterval(() => setDiscussionTime((s) => Math.max(0, s - 1)), 1000);
-    } else if (meeting.phase === 'voting') {
-      const secs = Math.round(meeting.votingMs / 1000);
+    } else if (meetingPhase === 'voting' && votingMs !== undefined) {
+      const secs = Math.round(votingMs / 1000);
       setVotingTime(secs);
       t = setInterval(() => setVotingTime((s) => Math.max(0, s - 1)), 1000);
     }
 
     return () => clearInterval(t);
-  }, [meeting?.phase, meeting?.discussionMs, meeting?.votingMs]);
+  }, [meetingPhase, discussionMs, votingMs]);
 
   const me = game?.players.find((p) => p.userId === myUserId);
   const canAct = !!me?.isAlive;

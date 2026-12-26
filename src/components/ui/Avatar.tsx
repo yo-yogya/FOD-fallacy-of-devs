@@ -13,6 +13,7 @@ export function Avatar({ src, name, color = '#4f8ef7', size = 'md' }: AvatarProp
 
   if (src) {
     return (
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={src}
         alt={name}

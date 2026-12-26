@@ -7,13 +7,14 @@ export function useSocket(): AppSocket | null {
   const { data: session } = useSession();
   const [socket, setSocket] = useState<AppSocket | null>(null);
 
-  useEffect(() => {
-    const token = (session as { accessToken?: string })?.accessToken;
-    if (!token) return;
+  const accessToken = (session as { accessToken?: string } | null)?.accessToken;
 
-    const s = connectSocket(token);
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const s = connectSocket(accessToken);
     setSocket(s);
-  }, [(session as { accessToken?: string })?.accessToken]);
+  }, [accessToken]);
 
   // One active session per user is enforced server-side: when the same Google
   // account signs in elsewhere, the server emits `session:force-logout` to the

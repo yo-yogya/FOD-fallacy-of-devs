@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { User } from '../models/User.model';
 import { GameHistory } from '../models/GameHistory.model';
+import { COSMETIC_CATALOG, findCosmeticItem } from '../config/cosmetics';
 
 export async function getMe(req: AuthRequest, res: Response): Promise<void> {
   if (!req.userDoc) {
@@ -35,7 +36,7 @@ export async function updateMe(req: AuthRequest, res: Response): Promise<void> {
   if (skillLevel) update.skillLevel = skillLevel;
   if (preferredLanguages) update.preferredLanguages = preferredLanguages;
 
-  const user = await User.findByIdAndUpdate(req.userDoc?._id, { $set: update }, { new: true });
+  const user = await User.findByIdAndUpdate(req.userDoc?._id, { $set: update }, { returnDocument: 'after' });
   res.json(user);
 }
 
@@ -52,6 +53,59 @@ export async function getProfile(req: AuthRequest, res: Response): Promise<void>
     return;
   }
   res.json(user);
+}
+
+export async function getCosmeticsCatalog(_req: AuthRequest, res: Response): Promise<void> {
+  res.json({ items: COSMETIC_CATALOG });
+}
+
+export async function unlockAndEquipCosmetic(req: AuthRequest, res: Response): Promise<void> {
+  if (!req.userDoc) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+
+  const itemId = typeof req.body?.itemId === 'string' ? req.body.itemId.trim() : '';
+  const item = findCosmeticItem(itemId);
+  if (!item) {
+    res.status(400).json({ error: 'Unknown cosmetic item' });
+    return;
+  }
+
+  const ownedList = item.slot === 'skin'
+    ? (req.userDoc.cosmetics?.ownedSkins ?? ['default'])
+    : (req.userDoc.cosmetics?.ownedHats ?? ['none']);
+  const alreadyOwned = item.requiredXp === 0 || ownedList.includes(item.id);
+  const currentXp = req.userDoc.stats?.xp ?? 0;
+
+  if (!alreadyOwned && currentXp < item.requiredXp) {
+    res.status(403).json({
+      error: `Requires ${item.requiredXp} XP (need ${item.requiredXp - currentXp} more XP)`,
+    });
+    return;
+  }
+
+  const ownedField = item.slot === 'skin' ? 'cosmetics.ownedSkins' : 'cosmetics.ownedHats';
+  const selectedField = item.slot === 'skin' ? 'cosmetics.selectedSkin' : 'cosmetics.selectedHat';
+
+  const updated = await User.findByIdAndUpdate(
+    req.userDoc._id,
+    {
+      $addToSet: { [ownedField]: item.id },
+      $set: { [selectedField]: item.id },
+    },
+    { returnDocument: 'after' }
+  );
+
+  if (!updated) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+
+  res.json({
+    cosmetics: updated.cosmetics,
+    stats: updated.stats,
+  });
 }
 
 export async function getHistory(req: AuthRequest, res: Response): Promise<void> {

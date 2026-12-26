@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BlogPost, blogPosts } from '@/lib/blog-data';
 import { formatDate } from '@/lib/dateUtils';
@@ -18,12 +17,7 @@ const categoryColors: Record<string, string> = {
 };
 
 export default function BlogPostClient({ post }: { post: BlogPost }) {
-  const [mounted, setMounted] = useState(false);
   const { triggerCinematic } = useCinematic();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const color = categoryColors[post.category] || '#a3ea2a';
   const formattedDate = formatDate(post.date, 'long');

@@ -102,7 +102,7 @@ setInterval(() => {
   if (flushPromises.length > 0) {
     Promise.allSettled(flushPromises).catch(() => { /* allSettled never rejects */ });
   }
-}, 60000);
+}, 60000).unref();
 
 export async function createRoom(
   language: string,
