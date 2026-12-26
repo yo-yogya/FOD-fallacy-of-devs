@@ -129,6 +129,12 @@ async function main() {
     const roomState = await waitAllJoined;
     assert.ok(roomState.players.every((p) => p.cosmetics?.selectedSkin), 'cosmetics propagated in room:state');
 
+    // Speed up meeting timers for deterministic E2E vote/endGame check
+    await new Promise((resolve) => {
+      s1.once('room:settings-updated', resolve);
+      s1.emit('room:update-settings', { roomCode, settings: { discussionTimeMs: 500, votingTimeMs: 10000 } });
+    });
+
     const waitInProgress = new Promise((resolve, reject) => {
       const t = setTimeout(() => reject(new Error('Match start timeout')), 15000);
       s1.on('game:phase-change', ({ phase }) => {
@@ -143,10 +149,22 @@ async function main() {
     await waitInProgress;
     assert.strictEqual(roles.size, minPlayers);
 
+    // Verify GET /api/games/results/:roomCode returns 404 before endGame (and doesn't hit /:roomCode)
+    const preResultRes = await fetch(`http://localhost:4000/api/games/results/${roomCode}`, {
+      headers: { Authorization: `Bearer ${t1}` },
+    });
+    assert.strictEqual(preResultRes.status, 404);
+
     const s2 = sockets[1];
     const waitMeeting = new Promise((resolve, reject) => {
       const t = setTimeout(() => reject(new Error('Meeting start timeout')), 8000);
       s2.once('meeting:start', (m) => { clearTimeout(t); resolve(m); });
+    });
+    const waitVoting = new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('Voting phase timeout')), 8000);
+      s1.once('meeting:phase-change', ({ phase }) => {
+        if (phase === 'voting') { clearTimeout(t); resolve(); }
+      });
     });
     s1.emit('meeting:call', { roomCode });
     const mtg = await waitMeeting;
@@ -160,6 +178,35 @@ async function main() {
     });
     s1.emit('chat:send', { roomCode, message: 'E2E_HELLO' });
     await waitChat;
+
+    await waitVoting;
+
+    const imposterKey = [...roles.entries()].find(([, r]) => r === 'imposter')?.[0];
+    assert.ok(imposterKey, 'Imposter identified');
+    const imposterId = `e2e_sock_p${imposterKey.slice(1)}`;
+
+    const waitGameEnd = new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('game:end timeout')), 12000);
+      s1.once('game:end', (payload) => { clearTimeout(t); resolve(payload); });
+    });
+    for (const s of sockets) {
+      s.emit('meeting:vote', { roomCode, meetingId: mtg.meetingId, targetId: imposterId });
+    }
+    const endPayload = await waitGameEnd;
+    assert.strictEqual(endPayload.winner, 'good-coders');
+    assert.ok(endPayload.game, 'game:end includes unmasked finalized game payload');
+    const revealedImposter = endPayload.game.players.find((p) => p.userId === imposterId);
+    assert.strictEqual(revealedImposter?.role, 'imposter', 'imposter true role revealed on game:end');
+
+    // Verify GET /api/games/results/:roomCode and GET /api/games/:roomCode both succeed
+    const postHistoryRes = await fetch(`http://localhost:4000/api/games/results/${roomCode}`, {
+      headers: { Authorization: `Bearer ${t1}` },
+    });
+    assert.strictEqual(postHistoryRes.status, 200, '/api/games/results/:roomCode returns 200');
+    const postGameRes = await fetch(`http://localhost:4000/api/games/${roomCode}`, {
+      headers: { Authorization: `Bearer ${t1}` },
+    });
+    assert.strictEqual(postGameRes.status, 200, '/api/games/:roomCode returns 200');
 
     console.log('ALL_E2E_CHECKS_PASSED');
   } finally {

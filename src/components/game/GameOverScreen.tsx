@@ -127,7 +127,11 @@ export function GameOverScreen({ game, myUserId, socket, onPlayAgain }: Props) {
           {iWon ? 'YOU WIN!' : 'YOU LOSE!'}
         </h1>
         <p className="text-sm mt-2" style={{ color: 'var(--text-muted)' }}>
-          {winner === 'good-coders' ? 'Good Coders fixed the code!' : 'Imposters ruined everything!'}
+          {winner === 'good-coders'
+            ? (game.players.some((p) => p.role === 'imposter' && p.isAlive)
+                ? 'Good Coders fixed the code!'
+                : 'The imposter was eliminated — Good Coders win!')
+            : 'Imposters ruined everything!'}
         </p>
       </motion.div>
 

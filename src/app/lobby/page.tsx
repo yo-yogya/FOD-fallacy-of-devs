@@ -133,7 +133,7 @@ function LobbyContent() {
         </div>
 
         {/* Version tag */}
-        <p className="pixel-font" style={{ fontSize: 8, color: 'var(--text-muted)' }}>v0.1.0 — MVP</p>
+        <p className="pixel-font" style={{ fontSize: 8, color: 'var(--text-muted)' }}>v0.3.4</p>
       </div>
 
       {/* Footer */}

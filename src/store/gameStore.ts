@@ -115,6 +115,11 @@ export const useGameStore = create<GameStore>((set) => ({
           tasks: s.game.tasks.map((t) =>
             t._id === taskId ? { ...t, isCompleted: true, completedBy } : t
           ),
+          players: s.game.players.map((p) =>
+            p.userId === completedBy && !p.tasksCompleted.includes(taskId)
+              ? { ...p, tasksCompleted: [...p.tasksCompleted, taskId] }
+              : p
+          ),
         },
       };
     }),

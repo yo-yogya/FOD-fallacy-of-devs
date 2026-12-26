@@ -114,7 +114,7 @@ export function MeetingModal({ socket, roomCode, myUserId }: Props) {
                   ejected={meeting.ejected}
                   tally={meeting.tally ?? {}}
                   wasTie={meeting.wasTie}
-                  players={alivePlayers}
+                  players={game?.players ?? []}
                 />
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

@@ -52,7 +52,8 @@ export function VoteResults({ ejected, tally, wasTie, players }: Props) {
             .sort(([, a], [, b]) => b - a)
             .map(([targetId, votes]) => {
               const p = players.find((x) => x.userId === targetId);
-              const name = targetId === 'skip' ? 'Skip' : (p?.displayName ?? 'Unknown');
+              const fallbackName = ejected?.userId === targetId ? ejected.displayName : undefined;
+              const name = targetId === 'skip' ? 'Skip' : (p?.displayName ?? fallbackName ?? 'Unknown');
               return (
                 <div key={targetId} className="flex items-center gap-3">
                   <span className="text-sm flex-1 text-left" style={{ color: 'var(--text-secondary)' }}>

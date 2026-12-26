@@ -1,7 +1,7 @@
 import { Server } from 'socket.io';
 import { AuthenticatedSocket } from '../middleware/socketAuth';
 import * as gameService from '../../services/game.service';
-import { endGame } from '../../services/game.service';
+import { endAndBroadcastGame } from '../emitGameEnd';
 import * as sessionManager from '../../services/sessionManager.service';
 import { Game } from '../../models/Game.model';
 import { User } from '../../models/User.model';
@@ -115,8 +115,7 @@ async function announceAndHandleLeave(
 
   if (result.gameOver && result.winner) {
     clearRoomTimers(roomCode);
-    clearMeetingState(roomCode);
-    try { await endGame(roomCode, result.winner); } catch (err) { logger.error('endGame on leave failed', err as Error); }
+    await endAndBroadcastGame(io, roomCode, result.winner, 'player leave');
     io.to(roomCode).emit('chat:system', {
       type: 'system',
       message: result.winner === 'good-coders'
@@ -124,7 +123,6 @@ async function announceAndHandleLeave(
         : 'Too few good coders remain — imposters win!',
       timestamp: Date.now(),
     });
-    io.to(roomCode).emit('game:end', { winner: result.winner });
   } else if (game.phase === 'voting') {
     checkEarlyVoteCompletion(io, roomCode);
   }
@@ -413,9 +411,7 @@ function startGameTimer(io: Server, roomCode: string): void {
     if (remaining <= 0) {
       clearInterval(interval);
       roomGameIntervals.delete(roomCode);
-      clearMeetingState(roomCode);
-      try { await gameService.endGame(roomCode, 'imposters'); } catch (err) { logger.error('endGame timer expiry failed', err as Error); }
-      io.to(roomCode).emit('game:end', { winner: 'imposters' });
+      await endAndBroadcastGame(io, roomCode, 'imposters', 'timer expiry');
     }
   }, 1000);
 

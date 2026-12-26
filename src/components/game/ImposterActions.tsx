@@ -123,6 +123,7 @@ function SabotageButton({
 }) {
   return (
     <motion.button
+      disabled={!isReady}
       whileTap={isReady ? { scale: 0.98 } : {}}
       onClick={isReady ? onClick : undefined}
       className={`w-full flex items-center gap-1.5 rounded-lg transition-all ${small ? 'px-2 py-1.5' : 'px-3 py-2'}`}

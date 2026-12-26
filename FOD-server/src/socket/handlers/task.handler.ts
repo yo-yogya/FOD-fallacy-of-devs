@@ -1,7 +1,7 @@
 import { Server } from 'socket.io';
 import { AuthenticatedSocket } from '../middleware/socketAuth';
 import * as gameService from '../../services/game.service';
-import { endGame } from '../../services/game.service';
+import { endAndBroadcastGame } from '../emitGameEnd';
 import { runTestCasesAsync } from '../../services/taskRunner.service';
 import { logger } from '../../utils/logger';
 
@@ -75,11 +75,7 @@ export function registerTaskHandlers(io: Server, socket: AuthenticatedSocket): v
           io.to(roomCode).emit('task:progress-update', { sharedProgress: result.sharedProgress });
 
           if (result.allDone) {
-            // Guard against double endGame: editor debounce may also fire
-            // simultaneously. completeTask returns null on a re-call, so this
-            // branch only executes once per game.
-            try { await endGame(roomCode, 'good-coders'); } catch (err) { logger.error('endGame on task completion failed', err as Error); }
-            io.to(roomCode).emit('game:end', { winner: 'good-coders' });
+            await endAndBroadcastGame(io, roomCode, 'good-coders', 'task completion');
           }
         }
       }

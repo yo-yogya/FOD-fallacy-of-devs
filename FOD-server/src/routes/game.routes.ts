@@ -5,7 +5,7 @@ import { createPrivateRoom, getRoom, getGameResults } from '../controllers/game.
 const router = Router();
 router.use(authMiddleware);
 router.post('/create', createPrivateRoom);
-router.get('/:roomCode', getRoom);
 router.get('/results/:gameId', getGameResults);
+router.get('/:roomCode', getRoom);
 
 export default router;

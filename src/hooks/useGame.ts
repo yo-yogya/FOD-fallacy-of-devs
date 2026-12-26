@@ -91,14 +91,18 @@ export function useGameEvents(socket: AppSocket | null, roomCode: string) {
       useGameStore.getState().updateTimer(remainingMs);
     };
 
-    const onGameEnd = ({ winner }: { winner: 'good-coders' | 'imposters' }) => {
+    const onGameEnd = ({ winner, game }: { winner: 'good-coders' | 'imposters'; game?: GameState }) => {
       if (lockTimerRef.current) {
         clearTimeout(lockTimerRef.current);
         lockTimerRef.current = null;
       }
-      useGameStore.getState().setLocked(false);
-      useGameStore.getState().setWinner(winner);
-      useGameStore.getState().updatePhase('results');
+      const store = useGameStore.getState();
+      store.setLocked(false);
+      if (game) {
+        store.setGame(game);
+      }
+      store.setWinner(winner);
+      store.updatePhase('results');
       useMeetingStore.getState().endMeeting();
     };
 

@@ -521,7 +521,7 @@ export async function endGame(
             'stats.xp': xpEarned,
           },
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (updatedUser) {
         const expectedLevel = Math.floor((updatedUser.stats.xp ?? 0) / 500) + 1;
@@ -564,7 +564,7 @@ export async function endGame(
   setTimeout(() => {
     const g = liveGames.get(roomCode);
     if (g && g.phase === 'results') liveGames.delete(roomCode);
-  }, 5 * 60 * 1000);
+  }, 5 * 60 * 1000).unref();
 }
 
 export function updateGameSettings(

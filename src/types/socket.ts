@@ -28,7 +28,7 @@ export interface ServerToClientEvents {
   'game:role-reveal': (data: { role: string; color: string }) => void;
   'game:phase-change': (data: { phase: string; timestamp?: number; game?: GameState }) => void;
   'game:timer-tick': (data: { remainingMs: number }) => void;
-  'game:end': (data: { winner: 'good-coders' | 'imposters' }) => void;
+  'game:end': (data: { winner: 'good-coders' | 'imposters'; game?: GameState }) => void;
 
   'editor:ydoc-sync': (data: { roomCode?: string; update: ArrayBuffer }) => void;
   'editor:op-apply': (data: { userId: string; ops: EditorOp[]; version: number }) => void;

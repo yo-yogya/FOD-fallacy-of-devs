@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { AuthenticatedSocket } from '../middleware/socketAuth';
 import * as gameService from '../../services/game.service';
+import { endAndBroadcastGame } from '../emitGameEnd';
 import * as votingService from '../../services/voting.service';
 import { env } from '../../config/env';
 import { randomUUID } from 'crypto';
@@ -192,8 +193,7 @@ async function resolveVoting(io: Server, roomCode: string, meetingId: string): P
     if (!latest || latest.phase === 'results') return;
 
     if (gameOver && winner) {
-      try { await gameService.endGame(roomCode, winner); } catch (err) { console.error('endGame error:', err); }
-      io.to(roomCode).emit('game:end', { winner });
+      await endAndBroadcastGame(io, roomCode, winner, 'meeting ejection');
     } else {
       gameService.setGamePhase(roomCode, 'in-progress');
       io.to(roomCode).emit('game:phase-change', { phase: 'in-progress' });

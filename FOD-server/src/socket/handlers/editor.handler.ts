@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { AuthenticatedSocket } from '../middleware/socketAuth';
 import * as gameService from '../../services/game.service';
+import { endAndBroadcastGame } from '../emitGameEnd';
 import { isSyntacticallyComplete } from '../../utils/syntaxValidator';
 import { logger } from '../../utils/logger';
 import * as Y from 'yjs';
@@ -178,8 +179,7 @@ function scheduleTestCaseCheck(io: Server, roomCode: string): void {
         io.to(roomCode).emit('editor:test-results', { testCases: checkResult.testCases });
       }
       if (checkResult.allPassed) {
-        try { await gameService.endGame(roomCode, 'good-coders'); } catch { /* db error, still emit */ }
-        io.to(roomCode).emit('game:end', { winner: 'good-coders' });
+        await endAndBroadcastGame(io, roomCode, 'good-coders', 'editor main tests');
       }
     }, TEST_CHECK_DEBOUNCE_MS)
   );

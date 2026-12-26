@@ -20,7 +20,9 @@ export async function getRoom(req: AuthRequest, res: Response): Promise<void> {
 }
 
 export async function getGameResults(req: AuthRequest, res: Response): Promise<void> {
-  const history = await GameHistory.findOne({ gameId: req.params.gameId });
+  const rawId = Array.isArray(req.params.gameId) ? req.params.gameId[0] : req.params.gameId;
+  const query = /^[0-9a-fA-F]{24}$/.test(rawId) ? { gameId: rawId } : { roomCode: rawId };
+  const history = await GameHistory.findOne(query).sort({ playedAt: -1 });
   if (!history) {
     res.status(404).json({ error: 'Results not found' });
     return;
