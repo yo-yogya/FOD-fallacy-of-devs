@@ -25,18 +25,7 @@ export default function Footer() {
   const { triggerCinematic } = useCinematic();
 
   return (
-    <>
-      <style>{`
-        @media (max-width: 900px) {
-          .footer-grid { grid-template-columns: 1fr 1fr !important; }
-        }
-        @media (max-width: 520px) {
-          .footer-grid { grid-template-columns: 1fr !important; }
-          .footer-bottom { flex-direction: column !important; align-items: flex-start !important; }
-        }
-      `}</style>
-
-      <footer
+    <footer
         style={{
           background: '#111827',
           borderTop: '3px solid #a3ea2a',
@@ -232,6 +221,5 @@ export default function Footer() {
           </div>
         </div>
       </footer>
-    </>
   );
 }

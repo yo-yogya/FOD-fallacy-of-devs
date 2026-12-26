@@ -70,59 +70,6 @@ export default function LegalPageLayout({
             padding: '40px 48px',
           }}
         >
-          <style>{`
-            .legal-content h2 {
-              font-family: 'Press Start 2P', monospace;
-              font-size: 11px;
-              color: #f8fafc;
-              margin: 32px 0 14px;
-              line-height: 1.7;
-              padding-bottom: 8px;
-              border-bottom: 2px solid #2b3954;
-            }
-            .legal-content h2:first-child { margin-top: 0; }
-            .legal-content p {
-              font-family: 'Space Mono', monospace;
-              font-size: 13px;
-              color: #cbd5e1;
-              line-height: 1.9;
-              margin-bottom: 16px;
-            }
-            .legal-content ul {
-              margin: 0 0 16px 24px;
-            }
-            .legal-content li {
-              font-family: 'Space Mono', monospace;
-              font-size: 13px;
-              color: #cbd5e1;
-              line-height: 1.9;
-              margin-bottom: 6px;
-            }
-            .legal-content strong { color: #f8fafc; font-weight: 700; }
-            .legal-content a { color: #a3ea2a; text-decoration: underline; }
-            .legal-content a:hover { color: #bef264; }
-            .legal-content table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-bottom: 20px;
-              font-family: 'Space Mono', monospace;
-              font-size: 12px;
-            }
-            .legal-content th {
-              background: #212c42;
-              color: #a3ea2a;
-              padding: 10px 14px;
-              text-align: left;
-              font-family: 'Press Start 2P', monospace;
-              font-size: 7px;
-            }
-            .legal-content td {
-              padding: 10px 14px;
-              color: #cbd5e1;
-              border-bottom: 1px solid #2b3954;
-            }
-            .legal-content tr:nth-child(even) td { background: rgba(163, 234, 42, 0.04); }
-          `}</style>
           <div className="legal-content">{children}</div>
         </div>
       </main>

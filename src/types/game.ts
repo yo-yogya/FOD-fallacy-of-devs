@@ -68,6 +68,7 @@ export interface GameState {
   language: string;
   skillLevel: 'beginner' | 'intermediate' | 'advanced';
   maxPlayers: number;
+  minPlayers?: number;
   players: PlayerState[];
   tasks: Task[];
   mainTestCases: MainTestCaseState[];

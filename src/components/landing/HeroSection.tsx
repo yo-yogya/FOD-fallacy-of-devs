@@ -342,7 +342,6 @@ export default function HeroSection() {
                 animation: isEntering ? 'none' : 'pulse-blink 1s step-end infinite',
               }}
             />
-            <style>{`@keyframes pulse-blink { 0%,100%{opacity:1} 50%{opacity:0.2} }`}</style>
             {isEntering ? 'CONNECTING...' : 'MISSION STATUS: ACTIVE'}
           </span>
         </div>
@@ -432,16 +431,6 @@ export default function HeroSection() {
         </div>
       </motion.div>
 
-      <style>{`
-        @media (max-width: 900px) {
-          #hero .section-container > div > div:last-child {
-            display: none;
-          }
-          #hero .section-container > div {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { LANGUAGES, SKILL_LEVELS } from '@/lib/constants';
 import { MatchmakingPanel } from '@/components/lobby/MatchmakingPanel';
 import { useMatchmaking } from '@/hooks/useMatchmaking';
+import { useServerWarmup } from '@/hooks/useServerWarmup';
 
 type View = 'choose' | 'create' | 'join' | 'matchmaking';
 
@@ -14,6 +15,7 @@ export default function PlayPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const token = (session as { accessToken?: string })?.accessToken;
+  const serverWarmup = useServerWarmup();
 
   const [view, setView] = useState<View>('choose');
   const [language, setLanguage] = useState('javascript');
@@ -63,6 +65,11 @@ export default function PlayPage() {
         <span className="pixel-font text-xs" style={{ color: 'var(--text-primary)' }}>
           {view === 'choose' ? 'PLAY' : view === 'create' ? 'CREATE ROOM' : view === 'join' ? 'JOIN ROOM' : 'FIND MATCH'}
         </span>
+        {serverWarmup === 'waking' && (
+          <span className="ml-auto text-xs font-mono" style={{ color: '#facc15' }}>
+            Waking game server...
+          </span>
+        )}
       </header>
 
       <div className="flex-1 flex items-center justify-center p-6">
@@ -187,14 +194,14 @@ export default function PlayPage() {
                     <div
                       className="h-full"
                       style={{
-                        width: `${((maxPlayers - 4) / 6) * 100}%`,
+                        width: `${((maxPlayers - 4) / 4) * 100}%`,
                         background: 'var(--accent-blue)',
                         transition: 'width 0.1s',
                       }}
                     />
                   </div>
                   <button
-                    onClick={() => setMaxPlayers((p) => Math.min(10, p + 1))}
+                    onClick={() => setMaxPlayers((p) => Math.min(8, p + 1))}
                     className="pixel-btn pixel-btn-light"
                     style={{ fontSize: '12px', padding: '6px 14px' }}
                   >
@@ -203,7 +210,7 @@ export default function PlayPage() {
                 </div>
                 <div className="flex justify-between mt-1">
                   <span style={{ fontSize: 8, color: 'var(--text-muted)', fontFamily: 'Press Start 2P, monospace' }}>4</span>
-                  <span style={{ fontSize: 8, color: 'var(--text-muted)', fontFamily: 'Press Start 2P, monospace' }}>10</span>
+                  <span style={{ fontSize: 8, color: 'var(--text-muted)', fontFamily: 'Press Start 2P, monospace' }}>8</span>
                 </div>
               </div>
 

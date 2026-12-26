@@ -329,12 +329,6 @@ export default function ContactForm() {
           </div>
         )}
       </main>
-
-      <style>{`
-        @media (max-width: 768px) {
-          form + div { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
       <Footer />
     </div>
   );

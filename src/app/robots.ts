@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { SITE } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -11,6 +12,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/game/', '/lobby/', '/results/', '/play', '/profile', '/login', '/shop'],
       },
     ],
-    sitemap: 'https://fod.xyz/sitemap.xml',
+    sitemap: `${SITE.url}/sitemap.xml`,
   };
 }

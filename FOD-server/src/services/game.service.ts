@@ -110,7 +110,8 @@ export async function createRoom(
   maxPlayers: number = 8
 ): Promise<IGame> {
   const roomCode = generateRoomCode();
-  const clampedMax = Math.min(10, Math.max(4, maxPlayers));
+  const minAllowed = Math.min(4, env.MIN_PLAYERS);
+  const clampedMax = Math.min(env.MAX_PLAYERS, Math.max(minAllowed, maxPlayers));
   const game = new Game({ roomCode, language, skillLevel, maxPlayers: clampedMax });
   await game.save();
   liveGames.set(roomCode, game);
@@ -686,6 +687,7 @@ export function sanitizeGame(game: IGame, requesterUserId?: string): object {
   const hideRoles = game.phase !== 'waiting' && game.phase !== 'results';
   return {
     ...obj,
+    minPlayers: env.MIN_PLAYERS,
     players: (obj.players as IPlayerState[]).map((p) => ({
       ...p,
       role: hideRoles && p.userId !== requesterUserId ? 'good-coder' : p.role,

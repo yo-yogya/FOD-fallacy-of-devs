@@ -13,7 +13,7 @@
 
 /* eslint-disable @typescript-eslint/no-var-requires */
 import * as assert from 'assert';
-import { runTestCases } from '../services/taskRunner.service';
+import { runTestCases, runTestCasesAsync } from '../services/taskRunner.service';
 import { judgeMainCode, detectStubBody } from '../services/mainCodeJudge.service';
 
 let passed = 0;
@@ -301,12 +301,41 @@ test('deletion exploit: deleting addReview body triggers stub guard', () => {
   assert.strictEqual(result.allPassed, false, 'deleted body must not pass');
 });
 
-// ─── Summary ──────────────────────────────────────────────────────────────────
-console.log(`\n${'─'.repeat(56)}`);
-console.log(`Results: ${passed} passed, ${failed} failed`);
-if (failed > 0) {
-  console.error('\nSome tests failed. Review errors above.');
-  process.exit(1);
-} else {
-  console.log('\nAll tests passed ✅');
-}
+test('sandbox isolation: JS constructor escape cannot read host env secrets', () => {
+  process.env.__FOD_SECRET_CANARY = 'secret-canary-value';
+  try {
+    const evil = `function steal() { try { return this.constructor.constructor('return process.env.__FOD_SECRET_CANARY')(); } catch (e) { return 'blocked'; } }`;
+    const { allPassed, verdicts } = runTestCases('javascript', evil, [
+      { input: 'null', expectedOutput: '"secret-canary-value"' },
+    ]);
+    assert.strictEqual(allPassed, false, 'prototype-chain code generation must not expose host secrets');
+    assert.notStrictEqual(verdicts[0]?.actual, 'secret-canary-value');
+  } finally {
+    delete process.env.__FOD_SECRET_CANARY;
+  }
+});
+
+// ─── Async Runner + Summary ───────────────────────────────────────────────────
+(async () => {
+  const asyncRes = await runTestCasesAsync(
+    'javascript',
+    `function sumArray(arr) { return arr.reduce((a, b) => a + b, 0); }`,
+    [{ input: '[1,2,3]', expectedOutput: '6' }]
+  );
+  if (!asyncRes.allPassed) {
+    console.error('  ❌ async JS runner failed');
+    failed++;
+  } else {
+    console.log('  ✅ async JS subprocess runner passes');
+    passed++;
+  }
+
+  console.log(`\n${'─'.repeat(56)}`);
+  console.log(`Results: ${passed} passed, ${failed} failed`);
+  if (failed > 0) {
+    console.error('\nSome tests failed. Review errors above.');
+    process.exit(1);
+  } else {
+    console.log('\nAll tests passed ✅');
+  }
+})();
