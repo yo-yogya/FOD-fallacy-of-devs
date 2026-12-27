@@ -12,9 +12,6 @@ export interface BlogPost {
   content: string;
 }
 
-// Four focused, original, cited posts written under a real byline (E-E-A-T).
-// We deliberately removed six earlier generic/AI articles that overlapped in
-// thesis and carried no citations — fewer strong posts beat many thin ones.
 export const blogPosts: BlogPost[] = [
   {
     slug: 'social-deduction-coding-collaboration',
@@ -131,19 +128,16 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'how-we-built-fod',
-    title: 'How We Built FOD: An Honest Build Log',
+    title: 'How We Built FOD’s Shared Editor',
     excerpt:
-      'The real engineering story of a pre-launch multiplayer coding game: the naive textarea that fell apart, the operational-transform rabbit hole, and why we ended up on CRDTs with Yjs.',
+      'Our first editor lost changes when two people typed at once. Here’s how we moved from a shared text box to Monaco and Yjs.',
     date: '2026-05-15',
     readTime: 10,
     category: 'Behind the Scenes',
     tags: ['engineering', 'crdt', 'yjs', 'socket.io', 'next.js', 'build log'],
     author: AUTHOR.name,
     content: `
-<h2>Start here: this is a small, honest project</h2>
-<p>Before anything else, some context so you can calibrate everything below: FOD is a pre-launch project I have been building, not a funded company with a big team or a large user base. There is no growth chart to brag about yet. What I do have is a genuinely hard engineering problem that I had to solve from scratch, and this is the honest log of how that went — including the parts where I was wrong.</p>
-
-<h2>The idea, and the weekend prototype</h2>
+<h2>The weekend prototype</h2>
 <p>The pitch was "Among Us, but the tasks are real code." Four to eight people share one live editor fixing a broken program; one or two are secretly trying to break it. I built the first prototype over a weekend with the dumbest possible approach: a shared <code>textarea</code>, a WebSocket, and a "broadcast the whole document on every keystroke" sync strategy.</p>
 <p>It was unusable the moment a second person typed. Cursors jumped. Edits clobbered each other. Two people fixing different functions overwrote one another constantly. But it was unusable in an <em>encouraging</em> way — when four friends played it over a call, everyone was laughing, accusing each other, and typing furiously. The fun was real. The sync was broken. That told me exactly where to spend my time.</p>
 

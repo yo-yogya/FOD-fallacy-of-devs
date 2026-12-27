@@ -3,7 +3,7 @@
 /*.jpg
 /*.txt
 
-# Claude config (not part of the project)
+# Local development tools
 CLAUDE.md
 .claude/
 

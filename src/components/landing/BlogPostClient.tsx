@@ -252,7 +252,6 @@ export default function BlogPostClient({ post }: { post: BlogPost }) {
           </div>
         </article>
 
-        {/* Author bio — real named author for E-E-A-T */}
         <div
           style={{
             background: '#1b263b',

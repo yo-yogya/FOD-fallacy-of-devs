@@ -5,9 +5,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import { formatDate } from '@/lib/dateUtils';
 
-// Honest build log for a pre-launch project. No invented metrics, users, or
-// shipped-but-not-real features — every entry maps to real commits in the repo
-// (dates match git history; v0.1.0 is the pre-repo weekend prototype).
+// Newest first. The weekend prototype predates the repository.
 const DEVLOG_ENTRIES = [
   {
     version: 'v0.3.4',
@@ -25,7 +23,7 @@ const DEVLOG_ENTRIES = [
     version: 'v0.3.2',
     date: '2026-06-21',
     title: 'Content and SEO overhaul',
-    content: 'Rewrote the About page, replaced a set of generic blog drafts with fewer, longer, cited articles under a real byline, moved to a static sitemap with accurate lastmod dates, and cleaned up structured data. Less content, but all of it real — that trade was deliberate.',
+    content: 'Rewrote the About page and replaced six overlapping drafts with four articles that link to their sources. We also switched to a static sitemap and updated the page metadata.',
   },
   {
     version: 'v0.3.1',

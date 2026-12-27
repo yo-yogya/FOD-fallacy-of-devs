@@ -1,16 +1,16 @@
-# 🎮 Publishing FOD (Fallacy Of Devs) on itch.io (HTML5 Playable in Browser)
+# Publishing FOD on itch.io
 
-This guide walks you through publishing **FOD (Fallacy Of Devs)** on **[itch.io](https://itch.io)** as an in-browser playable game using the generated `index.html` build.
+The browser build lives in `itch/`. Upload `itch/fod-itch.zip` to [itch.io](https://itch.io) after rebuilding the archive with the latest changes.
 
 ---
 
-## 📦 What Was Created for You
+## Browser build files
 
 1. **`itch/index.html`**:
-   The standalone, fully responsive HTML5 game client featuring:
+   The HTML5 client includes two practice modes and a multiplayer tab.
    * **Developer Mode (Solo Practice):** Fix buggy functions (`sumArray`, `isPalindrome`, `factorial`, `twoSum`), run unit tests with live feedback, monitor AI teammate commits, call emergency meetings, and vote out the suspect.
    * **Impostor Mode (Solo Practice):** Sabotage the codebase using cooldown abilities (Inject Bug, Blur Screen, Fake AI Hint, Syntax Crash) and frame crewmates during emergency meetings.
-   * **Online Multiplayer Mode:** Connects directly to your deployed FOD server (`https://fod.xyz` or your custom Vercel / Render deployment).
+   * **Online Multiplayer Mode:** Enter the URL of the deployed FOD frontend to open it in the multiplayer tab.
    * **8-bit Retro Synthesizer:** Built-in Web Audio API sound effects (no external audio files needed).
    * **Retro CRT Scanlines & Fullscreen:** Toggleable retro aesthetics with fullscreen support.
 

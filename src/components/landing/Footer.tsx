@@ -83,7 +83,6 @@ export default function Footer() {
                 Fallacy Of Devs — Multiplayer social deduction coding game. Code together. Find the imposter. Trust no one.
               </p>
 
-              {/* Real contact link only — placeholder social links removed */}
               <Link
                 href="/contact"
                 style={{

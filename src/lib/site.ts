@@ -1,10 +1,3 @@
-// ─────────────────────────────────────────────────────────────────────────
-// Single source of truth for site identity, SEO, and authorship.
-//
-// ⚠️ AUTHOR.name was inferred from the account email. If it is wrong, change it
-//    HERE ONLY — every byline, About bio, and schema author propagates from this.
-// ─────────────────────────────────────────────────────────────────────────
-
 const BASE_SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXTAUTH_URL ||
@@ -24,17 +17,13 @@ export const SITE = {
   founded: '2026',
 } as const;
 
+// Shared by the About page, blog bylines and article metadata.
 export const AUTHOR = {
   name: 'Diwanshu Gupta',
   role: 'Founder & Lead Developer',
-  // Human, first-person-credible bio for E-E-A-T (blog byline + About page).
-  bio: 'Diwanshu Gupta is the founder and lead developer of FOD (Fallacy Of Devs). He works mostly in the messy intersection of real-time systems, game design, and developer tooling — and built FOD to make practicing code feel like a team sport instead of a solo grind.',
+  bio: 'Diwanshu Gupta is the founder and lead developer of FOD, a multiplayer game where programmers fix bugs together while an imposter quietly adds new ones.',
   url: `${BASE_SITE_URL}/about`,
 } as const;
 
-// Real, public links ONLY. Leave entries out until they genuinely exist —
-// shipping placeholder/dead social links is a trust signal Google penalises.
 export const SOCIAL: { label: string; href: string }[] = [];
-
-// Contact route used wherever we previously linked to a (non-existent) Discord/GitHub.
 export const CONTACT_URL = '/contact';
